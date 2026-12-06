@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 03: Operation Triangulation · Kill Switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+<!-- ================= BRIEFING ================= -->
+<div id="briefing" class="page hidden">
+  <div class="brief">
+    <div class="main">
+      <div class="eyebrow">Case file 03 · Spyware</div>
+      <h2>Operation Triangulation, early 2023</h2>
+      <p>Kaspersky's headquarters in Moscow has a separate Wi-Fi network for staff phones, and the security team watches its traffic with their own monitoring system (a SIEM). This morning it flags something odd: several iPhones are sending megabytes of data to domains nobody in the building has heard of.</p>
+      <p>The phone owners haven't installed anything strange or tapped any links. The phones look and work normally. There's no antivirus to run either: an iPhone doesn't let any app look inside the system.</p>
+      <p>Spyware is built to stay invisible. It doesn't encrypt files or demand money. It listens, reads and reports back for as long as nobody notices.</p>
+      <div class="role">
+        <p><b>Your role.</b> You are an analyst in Kaspersky's security team. The phones belong to your colleagues, some of them senior managers.</p>
+        <p><b>Your mission.</b> Find out which phones are infected and prove it. Then cut the spyware off, clean the phones without destroying the evidence, and tell Apple how it got in. Work carefully: some actions on these phones have consequences.</p>
+      </div>
+      <div class="brief-actions">
+        <button class="btn" id="bootBtn">Boot workstation</button>
+        <button class="btn ghost" data-exit>Back to levels</button>
+      </div>
+    </div>
+    <aside class="facts" aria-label="Key facts">
+      <div class="eyebrow">Key facts</div>
+      <dl>
+        <div><dt>Type</dt><dd>Spyware: hidden software that collects data from a device and sends it to the attacker</dd></div>
+        <div><dt>Target</dt><dd>iPhones, including those of Kaspersky employees</dd></div>
+        <div><dt>Way in</dt><dd>Unknown. Finding it out is part of your job</dd></div>
+        <div><dt>Spotted by</dt><dd>Monitoring of the company's own Wi-Fi traffic</dd></div>
+        <div><dt>Oldest traces</dt><dd>2019</dd></div>
+      </dl>
+      <p class="fine">Screens, names, domains and figures in this level are simplified recreations. Nothing here is real malware.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= PLAY =================
+     The engine adds the HUD and toasts to #play; desktop mode adds icons and taskbar to #desktop.
+     Level-specific desktop items (wallpaper mark, sticky note) live here. -->
+<div id="play" class="hidden">
+<div id="stage">
+<div id="desktop">
+  <div class="wallmark">SECURITY OPERATIONS</div>
+  <aside class="sticky" aria-label="Sticky note">
+    <b>PHONE INCIDENTS</b>
+    <ol>
+      <li>can't scan an iPhone. BACKUP it, read the timeline</li>
+      <li>no backup = no evidence. don't touch the phone before!!</li>
+      <li>block C2 on corp DNS, never Apple</li>
+      <li>report how it got in</li>
+    </ol>
+    who uses data and shouldn't?
+  </aside>
+</div>
+</div>
+</div>
+
+<!-- ================= DEBRIEF
+     The engine fills #dbTitle, #dbStats and #quiz. ================= -->
+<div id="debrief" class="page hidden">
+  <div class="debrief">
+    <header style="display:grid;gap:10px">
+      <div class="eyebrow" style="color:var(--ok)">Case file 03 · Solved</div>
+      <h2 id="dbTitle">You caught the spyware</h2>
+      <div class="stats" id="dbStats"></div>
+    </header>
+
+    <section>
+      <h3>What really happened</h3>
+      <p>Early in 2023, Kaspersky's security team saw suspicious traffic from several iPhones on the company's Wi-Fi network for mobile devices, using their own SIEM. Because an iPhone can't be inspected from the inside, they made backups of the phones and read the timelines with the open-source Mobile Verification Toolkit. The most reliable trace was the one you found: data usage by a process called <span class="mono">BackupAgent</span>, an old system program that has no reason to go online.</p>
+      <p>On 1 June 2023 Kaspersky published the case as Operation Triangulation. The oldest traces went back to 2019. The next day they released <span class="mono">triangle_check</span>, a free tool that checks a backup for the same traces.</p>
+    </section>
+
+    <div class="cols">
+      <div class="box"><div class="eyebrow">Zero-click</div><p>Nobody tapped anything. The attack arrived as an invisible iMessage attachment that ran an exploit as soon as the phone received it. The message and attachment were then deleted.</p></div>
+      <div class="box"><div class="eyebrow">Four zero-days</div><p>The chain used four flaws Apple didn't know about, and was built for iOS up to 16.2. The first hid in a TrueType font instruction called ADJUST that only Apple devices had, which had existed since the early nineties. Another used an undocumented hardware feature of Apple's chips to get past the kernel's memory protection.</p></div>
+      <div class="box"><div class="eyebrow">What the spyware did</div><p>The implant, which Kaspersky named TriangleDB, ran with full control of the phone. Modules could record the microphone, copy the keychain with saved passwords, read app databases and track location. The microphone module paused while the screen was in use or the battery was below 10%, so the owner wouldn't notice.</p></div>
+      <div class="box"><div class="eyebrow">A reboot is not a fix</div><p>The spyware lived only in memory, so a reboot removed it, but the attackers could simply send a new invisible message. It also blocked iOS updates. Kaspersky's advice: a factory reset, followed straight away by an update.</p></div>
+      <div class="box"><div class="eyebrow">They checked who they hit</div><p>Before installing the implant, the attackers ran two "validators" that checked whether the phone might be a researcher's test device. Even so, their spyware ended up being found by a security company.</p></div>
+      <div class="box"><div class="eyebrow">Apple's patches</div><p>Apple fixed the flaws in June and July 2023 (iOS 16.5.1, 15.7.7 and 16.6), and later added fixes for older phones. All four CVEs are credited to Kaspersky's researchers.</p></div>
+    </div>
+
+    <section>
+      <h3>Who was behind it?</h3>
+      <p>Publicly, nobody knows. Kaspersky described the attackers as a skilled, well-resourced group and didn't attribute the attack. On the same day as Kaspersky's report, Russia's security service FSB claimed that the US National Security Agency had hacked thousands of iPhones with Apple's help. Apple denied ever working with any government to put a backdoor in its products. The FSB gave no public evidence for its claim.</p>
+    </section>
+
+    <section>
+      <h3>It didn't disappear</h3>
+      <p>In March 2026 Kaspersky reported that an iOS exploit kit called Coruna is an updated version of the Triangulation framework, still maintained by the same author. What started as a precise espionage tool is now used much more widely. Apple has patched the flaws it uses, so the risk is to phones that haven't been updated.</p>
+    </section>
+
+    <section>
+      <h3>Where this level simplified</h3>
+      <p><b>The time.</b> You did it in minutes. Kaspersky spotted the traffic early in 2023 and published in June, after months of work to recover the exploits and the implant.</p>
+      <p><b>The backups.</b> Kaspersky made the backups with iTunes or a command-line tool and checked them with the Mobile Verification Toolkit. Your one-click backup and short timeline are simplified versions of that.</p>
+      <p><b>Blocking the domains.</b> Kaspersky's public write-ups don't describe their containment steps. Blocking the control servers on the company's DNS is the standard first move, so the level includes it.</p>
+      <p><b>The domains and people.</b> The domains, phones and owners in this level are made up. Kaspersky published the real control domains in its first report.</p>
+    </section>
+
+    <section>
+      <h3>Check yourself</h3>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <section class="discuss">
+      <div class="eyebrow">Discuss with your neighbour</div>
+      <p>Your company's security team wants to make backups of the personal phones employees bring into the office and check them for spyware. Is that acceptable? What would have to be agreed first, and what should the team be allowed to see?</p>
+    </section>
+
+    <section>
+      <h3>Sources</h3>
+      <ul class="sources">
+        <li>Kaspersky Securelist (2023, June 1). <a href="https://securelist.com/operation-triangulation/109842/">Operation Triangulation: iOS devices targeted with previously unknown malware</a>.</li>
+        <li>Kaspersky (2023, June 1). <a href="https://www.kaspersky.com/blog/triangulation-attack-on-ios/48353/">A matter of triangulation</a> (with the 2 June update on triangle_check).</li>
+        <li>KasperskyLab on GitHub (2023). <a href="https://github.com/KasperskyLab/triangle_check">triangle_check</a>.</li>
+        <li>Kaspersky Securelist (2023, October 23). <a href="https://securelist.com/triangulation-validators-modules/110847/">The outstanding stealth of Operation Triangulation</a>.</li>
+        <li>Kaspersky Securelist (2023, December 27). <a href="https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/">Operation Triangulation: The last (hardware) mystery</a>.</li>
+        <li>Apple (2023, July 24). <a href="https://support.apple.com/en-us/HT213841">About the security content of iOS 16.6 and iPadOS 16.6</a>.</li>
+        <li>SecurityWeek (2023, June 2). <a href="https://www.securityweek.com/apple-denies-helping-us-government-hack-russian-iphones/">Apple denies helping US government hack Russian iPhones</a>.</li>
+        <li>Kaspersky (2026, March 26). <a href="https://www.kaspersky.com/about/press-releases/kaspersky-identifies-coruna-exploit-kit-as-updated-version-of-operation-triangulation-framework">Kaspersky identifies Coruna exploit kit as updated version of Operation Triangulation framework</a>.</li>
+      </ul>
+    </section>
+
+    <div class="brief-actions"><button class="btn" data-exit>Back to levels</button></div>
+  </div>
+</div>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/engine.js"></script>
+<script src="../../shared/modes/desktop.js"></script>
+<script src="level.js"></script>
+</body>
+</html>
