@@ -11,7 +11,7 @@
       let act = '';
       if (st === 'dev') act = '<p class="fine" style="margin-top:auto">Coming soon.</p>';
       else if (st === 'locked') act = `<form class="unlock" data-id="${L.id}"><label class="sr" for="kw${L.id}">Keyword for level ${L.id}</label><input id="kw${L.id}" autocomplete="off" spellcheck="false" placeholder="Keyword"><button class="btn">Unlock</button></form><div class="msg" id="msg${L.id}"></div>`;
-      else act = `<div class="unlock"><a class="btn ${solved ? 'ghost' : ''}" href="${L.path}" data-play="${L.id}">${solved ? 'Play again' : 'Start case'}</a>${solved ? `<span class="solvedinfo">Best ${fmt(solved.time)} · ${solved.hints} hint${solved.hints === 1 ? '' : 's'}</span>` : ''}</div>`;
+      else act = `<div class="unlock"><a class="btn ${solved ? 'ghost' : ''}" href="${L.path}" data-play="${L.id}">${solved ? 'Play again' : 'Start case'}</a>${solved ? `<span class="solvedinfo">Best ${fmt(solved.time)} - ${solved.hints} hint${solved.hints === 1 ? '' : 's'}</span>` : ''}</div>`;
       return `<article class="card ${st}"><div class="card-top"><span class="lvl">LEVEL ${String(L.id).padStart(2, '0')}</span><span class="pill ${st}">${label}</span></div><div class="type">${L.type}</div><h3>${L.name}<small>${L.year}</small></h3><p>${L.teaser}</p>${act}</article>`;
     }).join('');
   }
