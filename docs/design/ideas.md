@@ -7,6 +7,7 @@ One section per level: what the player does, how they win and what the debrief s
 | 1 | WannaCry | Built: [game/levels/01-ransomware/](../../game/levels/01-ransomware/), design below |
 | 2 | Emotet | Built: [game/levels/02-trojan/](../../game/levels/02-trojan/), design below |
 | 3 | Operation Triangulation | Built: [game/levels/03-spyware/](../../game/levels/03-spyware/), design below |
+| 4 | Blaster | Built: [game/levels/04-worm/](../../game/levels/04-worm/), design below |
 
 ## Level 1: WannaCry (2017, the kill switch)
 
@@ -279,3 +280,102 @@ The debrief mentions all four.
 * Fixed scenario: the same three phones are infected in every attempt, so hint 3 can name them. The data is at the top of `game/levels/03-spyware/level.js` (`DEVICES`, `C2`, `DOMAINS`), and the backup time is the constant `BACKUP_SECS`.
 * Domains end in `.example`, which is reserved for examples, so none of them is a real server.
 
+
+## Level 4: Blaster (2003, the countdown)
+
+**Type:** Worm \
+**Player:** a home user in August 2003, not an expert \
+**Objective:** get the PC clean and patched before it stops working \
+**Research:** [blaster.md](../research/malware-types/worms/blaster.md)
+
+This level is built differently from the first three. The player does not have to find anything out: the fix already exists and a friend passes it on. The difficulty is applying it on a PC that is falling apart, in an order that works.
+
+### The desktop: from cheerful to bleak
+
+The level gets its own look, not the dark analyst workstation of the other levels.
+
+* **At the start:** a bright, casual home PC in the summer holidays. Blue sky and green hill as wallpaper, big colourful icons, a chat window with a friend, a music player, holiday photos, a half-written party invitation.
+* **Decay:** one number from 0 to 100% drives everything the player sees. It rises slowly with time while the worm is active and jumps with every forced restart.
+* **What changes as it rises:** colours fade towards grey, the sky darkens, icons go missing or turn into blank squares, text in windows garbles, windows open slowly or not at all, copy and paste stops, the clock shows nonsense, the friend's messages stop arriving, error boxes pile up.
+* **At 100%:** Windows no longer starts. The player has to reinstall (large time penalty) and starts again with a clean but still unpatched PC.
+* **After the fix:** the colours come back.
+
+### The countdown
+
+A box appears: "This system is shutting down. Please save all work in progress. Time before shutdown: 60 seconds." When it reaches zero the PC restarts: every open window closes, downloads are lost, decay jumps, and the worm is running again.
+
+Four rules make this hard:
+
+* **A crash lasts until the next restart.** The countdown appears because the worm's break-in crashed a Windows service. `shutdown -a` stops the countdown but does not bring the service back: network settings and Windows Update answer "The RPC server is unavailable" until Windows has restarted.
+* **After every restart there is a race.** About 10 seconds after the PC is back up, the next infected PC attacks and the service crashes again. The firewall can only be switched on inside that window.
+* **The firewall does not make the PC safe.** It keeps the internet out, but a second infected PC is inside the home network (the sister's laptop). With the firewall on, a hit still comes about every 30 seconds. Every hit crashes the service again and puts the worm and its startup entry back. Nothing is safe until the patch is installed.
+* **Popups.** Spam windows of the time (ads, "Messenger Service" messages) appear on top of everything and take the keyboard away from whatever the player is typing. They come faster as health drops. Clicking the ad itself opens two more. Only the small x closes one.
+
+The patch is therefore a second race: the download only fits between two hits if the worm is not running. The player has to end the worm and untick its startup entry right after a hit, restart, and get the patch downloaded and installed before the next one.
+
+The level starts with the service already crashed and the countdown running, so the first restart cannot be avoided.
+
+### The fix, as passed on by a friend
+
+The friend's older brother found the steps on the internet. They arrive in the chat window one by one during the first minute. Only the casual things (chat, invitation, photos) are icons on the desktop. Every tool is opened by pressing start and typing its name, as the friend passes it on:
+
+| Step | Typed in the Run box | What it does | If it is skipped or done too late |
+|---|---|---|---|
+| Stop the countdown | `shutdown -a` | Stops the restart that is counting down. Windows stays half broken | The PC restarts by force and loses 20% health |
+| Restart properly | `shutdown -r` | Brings the crashed service back and starts the 10-second race | Network settings and Windows Update stay unavailable |
+| Switch on the firewall | `ncpa.cpl`, then tick the box | Hits come every 30 seconds instead of every 10 to 15 | There is never enough time between two hits for the patch |
+| End `msblast.exe` | `taskmgr` | The worm stops running, health stops dropping and the connection is fast again. The next hit brings it back | Health keeps dropping and the patch download is too slow to fit between two hits |
+| Untick "windows auto update" | `msconfig` | The worm does not start with Windows at the next restart. The next hit ticks it again | The worm runs again after the restart and slows the download |
+| Download and install the patch MS03-026, then restart | `wupdmgr` | The hole is closed for good, hits no longer do anything | The PC stays open to every hit |
+
+The level is won after the restart that installs the patch, if the worm is gone, its autostart entry is gone and the firewall is on.
+
+All six commands are real Windows XP commands. Below 65% health the Run box starts losing keystrokes, so commands have to be typed with more and more care. In the last seconds of a countdown the screen pulses red.
+
+### Hints
+
+1. Everything is opened from start. `shutdown -a` stops the countdown, but Windows stays half broken until a real restart: `shutdown -r`.
+2. Right after a restart there are about 10 seconds before the next hit: use them for `ncpa.cpl` and the firewall box. The firewall only slows the hits down to one every 30 seconds.
+3. The full order: `shutdown -r`, at once `ncpa.cpl` and the firewall. After the next hit: `taskmgr` (end msblast.exe), `msconfig` (untick windows auto update), `shutdown -r`. As soon as it is back up: `wupdmgr`, download, install, restart. Close popups with their small x.
+
+### Debrief
+
+* **What really happened:** the worm got in without a click, and the countdown was a side effect of the break-in.
+* **Twenty-six days:** the patch was out almost four weeks before the worm.
+* **Why the order mattered:** people who went for the patch first could not download it in 60 seconds, and people who only removed the worm were infected again.
+* **What it changed:** Windows XP Service Pack 2 switched the firewall on by default a year later.
+* **It happened again:** Sasser, nine months later, with the same symptoms.
+* **The attack that failed:** the worm was meant to knock out Windows Update and aimed at the wrong address.
+
+Stats shown: time, hints used, restarts, highest decay reached.
+
+Quiz ideas:
+
+1. How did Blaster get onto a PC? (By itself over the network. No click was needed.)
+2. Why did the countdown keep coming back? (Other infected PCs kept attacking the same hole.)
+3. Why install the patch if the worm is already removed? (Without it the PC is infected again.)
+4. What would have kept most home PCs safe? (The patch from July, or a firewall that was switched on.)
+
+Discussion question: the fix was free and had been out for 26 days. Who was responsible for the millions of infected PCs: the users, Microsoft, or the person who wrote the worm?
+
+### Where the game simplifies
+
+| In the game | In reality |
+|---|---|
+| The whole desktop decays: colours, icons, text | Functions that depend on the crashed service stopped working. The rest is exaggerated so the damage can be seen |
+| Decay reaches 100% in a few minutes | A PC could go on restarting for days |
+| A friend passes on the steps | The steps were on Microsoft's and CERT's websites and on forums |
+| The patch downloads in under a minute | On a dial-up line it took much longer |
+| Ten seconds between a restart and the next attack | The time varied from PC to PC |
+| An infected laptop inside the house keeps getting past the firewall | Invented for the game, so that nothing is safe before the patch. Blaster did also spread inside local networks |
+| Spam popups | Part of using Windows XP in 2003, but not caused by Blaster |
+
+### As built
+
+* Unlock keyword for the hub (said at the end of the mini-lecture): MSBLAST.
+* In-game date: 12 August 2003, starting at 14:12.
+* The numbers that set the difficulty are constants at the top of `game/levels/04-worm/level.js`: a 25-second countdown, 10 seconds after a restart until the first hit, a hit every 15 seconds after that with the firewall off or every 30 seconds with it on, 150 seconds of running worm to full decay, +20% decay per forced restart, and a patch download of 60 seconds with the worm running or 15 without. A popup appears every 15 seconds at full health, down to every 4 seconds at low health, with at most 6 on screen.
+* Time penalty: +3:00 for reinstalling Windows at 100% decay. Nothing else costs time directly.
+* The timer in the top bar counts up as in the other levels. "PC health" in the taskbar shows the decay.
+* The look is in `game/levels/04-worm/level.css` and only applies to this level.
+* Ending `svchost.exe` in Task Manager starts a countdown too, as it did on a real PC.

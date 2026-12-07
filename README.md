@@ -24,7 +24,7 @@ Progress is saved in each player's own browser, so a page refresh doesn't lose a
 | 1 | Ransomware / worm | WannaCry (2017): find and trigger the kill switch | 
 | 2 | Trojan / botnet | Emotet (2021): time one strike on every server of the botnet, then build its last update | 
 | 3 | Spyware | Operation Triangulation (2023): find zero-click spyware on colleagues' iPhones from traffic and backups, cut it off and report how it got in | 
-| 4 | _TBD_ | _TBD_ | 
+| 4 | Worm | Blaster (2003): apply the fix that already exists on a PC that keeps counting down and falling apart | 
 | 5 | _TBD_ | _TBD_ | 
 
 Level designs are in [docs/design/ideas.md](docs/design/ideas.md). The research behind each case is in [docs/research/malware-types/](docs/research/malware-types/).
@@ -51,6 +51,7 @@ game/
   levels/01-ransomware/   level 1: WannaCry
   levels/02-trojan/       level 2: Emotet
   levels/03-spyware/      level 3: Operation Triangulation
+  levels/04-worm/         level 4: Blaster
 docs/
   design/ideas.md         level designs
   research/general/       notes on how the game is set up

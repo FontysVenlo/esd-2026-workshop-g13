@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 04: Blaster · Kill Switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="level.css">
+</head>
+<body class="home">
+<!-- ================= BRIEFING ================= -->
+<div id="briefing" class="page hidden">
+  <div class="brief">
+    <div class="main">
+      <div class="eyebrow">Case file 04 · Worm</div>
+      <h2>Blaster, Tuesday 12 August 2003</h2>
+      <p>It is the middle of the summer holidays. All over the world, Windows XP computers show the same grey box: "This system is shutting down. Time before shutdown: 60 seconds." Then they restart. Then the box comes back.</p>
+      <p>Nobody opened an attachment and nobody clicked a link. <b>Blaster</b> is a worm: every infected PC searches the internet for the next one and breaks in by itself, through a hole in a Windows service. The restart is a side effect. The break-in crashes the service, and Windows cannot run without it.</p>
+      <p>Microsoft closed the hole with a patch on 16 July. Most home PCs never installed it.</p>
+      <div class="role">
+        <p><b>Your role.</b> You are not an expert this time. You are at home, chatting with a friend and writing a party invitation, on a PC that has just caught the worm.</p>
+        <p><b>Your mission.</b> The fix already exists and your friend will pass it on. Apply it before your PC stops working. Every forced restart damages it further, and the order in which you do things matters.</p>
+      </div>
+      <div class="brief-actions">
+        <button class="btn" id="bootBtn">Switch on the PC</button>
+        <button class="btn ghost" data-exit>Back to levels</button>
+      </div>
+    </div>
+    <aside class="facts" aria-label="Key facts">
+      <div class="eyebrow">Key facts</div>
+      <dl>
+        <div><dt>Type</dt><dd>Worm: spreads from PC to PC by itself, no click needed</dd></div>
+        <div><dt>Way in</dt><dd>A hole in the Windows RPC service, reached over the network</dd></div>
+        <div><dt>Patch available</dt><dd>MS03-026, released 16 July 2003, 26 days earlier</dd></div>
+        <div><dt>What you see</dt><dd>A 60-second shutdown countdown, again and again</dd></div>
+        <div><dt>Runs on</dt><dd>Windows XP and Windows 2000</dd></div>
+      </dl>
+      <p class="fine">The desktop, the messages and the damage in this level are simplified recreations. Nothing here is real malware, and nothing outside this page is touched.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= PLAY =================
+     The engine adds the HUD and toasts to #play; desktop mode adds icons and taskbar to #desktop.
+     The countdown box and the night layer are added by level.js. -->
+<div id="play" class="hidden">
+<div id="stage">
+<div id="desktop">
+  <div class="hill" aria-hidden="true"></div>
+  <div class="sun" aria-hidden="true"></div>
+</div>
+</div>
+</div>
+
+<!-- ================= DEBRIEF
+     The engine fills #dbTitle, #dbStats and #quiz. ================= -->
+<div id="debrief" class="page hidden">
+  <div class="debrief">
+    <header style="display:grid;gap:10px">
+      <div class="eyebrow" style="color:var(--ok)">Case file 04 · Solved</div>
+      <h2 id="dbTitle">You saved your PC</h2>
+      <div class="stats" id="dbStats"></div>
+    </header>
+
+    <section>
+      <h3>What really happened</h3>
+      <p>Blaster started spreading on 11 August 2003 and peaked two days later. It needed no help from the user: an infected PC tried address after address, and any Windows XP or Windows 2000 PC that answered and had not been patched was taken over within seconds.</p>
+      <p>The countdown was never the point. The break-in often crashed the Windows service it came through, and Windows restarts when that service dies. Because other infected PCs kept trying, the same PC was hit again and again.</p>
+    </section>
+
+    <div class="cols">
+      <div class="box"><div class="eyebrow">Twenty-six days</div><p>The patch had been out since 16 July. Everyone who had installed it never saw the countdown.</p></div>
+      <div class="box"><div class="eyebrow">Why the order mattered</div><p>People who went straight for the patch often could not download it in the 60 seconds they had. People who only removed the worm were infected again minutes later.</p></div>
+      <div class="box"><div class="eyebrow">What it changed</div><p>A year later, Windows XP Service Pack 2 switched the firewall on by default. With a firewall on, a home PC could not be reached by Blaster at all.</p></div>
+      <div class="box"><div class="eyebrow">It happened again</div><p>In spring 2004 the Sasser worm did the same through another Windows service, with the same countdown. Its patch was 17 days old.</p></div>
+      <div class="box"><div class="eyebrow">The attack that failed</div><p>From 16 August every infected PC was meant to flood Windows Update with traffic. The worm aimed at an address that only forwarded visitors, and Microsoft switched that address off.</p></div>
+      <div class="box"><div class="eyebrow">Who wrote it</div><p>Nobody knows. The only person convicted was an 18-year-old who had changed a copy and released that. He got 18 months in prison.</p></div>
+    </div>
+
+    <section>
+      <h3>Where this level simplified</h3>
+      <p><b>The damage.</b> On a real PC, the Windows functions that depended on the crashed service stopped working. The fading colours, missing icons and garbled text are exaggerated so you can see the damage.</p>
+      <p><b>The clock.</b> Your PC died within minutes. A real one could go on restarting for days.</p>
+      <p><b>The friend.</b> The steps were on the websites of Microsoft and CERT and all over internet forums. The hard part was reading them on a PC that kept restarting.</p>
+      <p><b>The laptop and the popups.</b> The infected laptop inside the house was added so that nothing was safe before the patch. On most home PCs, switching on the firewall did end the attacks. The spam popups were part of using Windows XP in 2003, but Blaster did not cause them.</p>
+    </section>
+
+    <section>
+      <h3>Check yourself</h3>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <section class="discuss">
+      <div class="eyebrow">Discuss with your neighbour</div>
+      <p>The fix was free and had been out for 26 days. Who was responsible for the infected PCs: the users, Microsoft, or the person who wrote the worm?</p>
+    </section>
+
+    <section>
+      <h3>Sources</h3>
+      <ul class="sources">
+        <li>Microsoft (2003). <a href="https://support.microsoft.com/kb/826955">Virus alert about the Blaster worm and its variants</a> (KB 826955).</li>
+        <li>CERT Coordination Center (2003, August 11). <a href="https://vuls.cert.org/confluence/x/VwHDBQ">Advisory CA-2003-20: W32/Blaster worm</a>.</li>
+        <li>SANS Internet Storm Center (2003, August 11). <a href="https://isc.sans.edu/diary/RPC+DCOM+WORM+MSBLASTER/25">RPC DCOM worm (MSBlaster)</a>.</li>
+        <li>Computerworld (2003). <a href="https://www.computerworld.com/article/1719774/blaster-worm-attack-a-bust.html">Blaster worm attack a bust</a>.</li>
+        <li>US Department of Justice (2005). <a href="https://www.justice.gov/archive/criminal/cybercrime/press-releases/2005/parsonSent.htm">Sentence for the author of the Blaster.B variant</a>.</li>
+        <li>Microsoft (2004). <a href="https://technet.microsoft.com/library/bb457156.aspx">Network protection technologies in Windows XP Service Pack 2</a>.</li>
+      </ul>
+    </section>
+
+    <div class="brief-actions"><button class="btn" data-exit>Back to levels</button></div>
+  </div>
+</div>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/engine.js"></script>
+<script src="../../shared/modes/desktop.js"></script>
+<script src="level.js"></script>
+</body>
+</html>
