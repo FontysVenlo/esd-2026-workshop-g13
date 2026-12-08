@@ -5,7 +5,8 @@
  * it stays with what the original did: small windows that bounce around, flip between
  * black and white, play the song, and multiply when one is closed
  * win path: start -> type taskmgr in the run box -> end the browser process
- * the colours flip once a second (not at all with reduced motion), and there is a mute button
+ * the colours flip once a second (not at all with reduced motion)
+ * there is no mute button: the song only stops when the level is won or left
  */
 (function () {
   'use strict';
@@ -23,7 +24,7 @@
   const MAX = 40, CLONES = 6, W = 300, H = 230;
   const FACE = '<div class="f">☺ ☺ ☺</div><div>you are an idiot</div>';
 
-  function newState() { return { items: [], closed: 0, peak: 0, muted: false, beat: null, tm: false }; }
+  function newState() { return { items: [], closed: 0, peak: 0, beat: null }; }
 
   /* ---------- windows ---------- */
   function spawn(n) {
@@ -135,14 +136,13 @@
     newState,
     setup(s) {
       stage = s;
-      stage.insertAdjacentHTML('beforeend', '<div class="bonus-bar"><button class="btn" id="startBtn">Start</button><span><b id="tmCount">0</b> windows</span><button class="btn ghost" id="muteBtn">Sound off</button></div><div id="run" class="tm run hidden"></div><div id="tm" class="tm hidden"></div>');
+      stage.insertAdjacentHTML('beforeend', '<div class="bonus-bar"><button class="btn" id="startBtn">Start</button><span><b id="tmCount">0</b> windows</span></div><div id="run" class="tm run hidden"></div><div id="tm" class="tm hidden"></div>');
       $('#startBtn').onclick = runBox;
-      $('#muteBtn').onclick = () => { G.muted = !G.muted; sound(!G.muted); $('#muteBtn').textContent = G.muted ? 'Sound on' : 'Sound off'; };
       document.addEventListener('keydown', onKey);
     },
     onStart(state) {
       G = state;
-      $('#tm').classList.add('hidden'); $('#run').classList.add('hidden'); $('#muteBtn').textContent = 'Sound off';
+      $('#tm').classList.add('hidden'); $('#run').classList.add('hidden');
       spawn(1);
       sound(true);
       loop = setInterval(step, 60);

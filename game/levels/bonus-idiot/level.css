@@ -17,7 +17,6 @@
 /* the bar stays above the windows so task manager can always be reached */
 .bonus-bar{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:8000;display:flex;gap:12px;align-items:center;padding:0 10px;background:#c0c0c0;color:#000;font:13px Arial,sans-serif;border-top:2px solid #fff}
 .bonus-bar .btn{padding:4px 12px;font-size:13px;border-radius:0;background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040}
-.bonus-bar .btn.ghost{color:#000}
 .bonus-bar .esc{margin-left:auto;font-weight:700}
 .tm{position:absolute;left:10px;bottom:48px;z-index:8001;width:320px;background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;font:13px Arial,sans-serif;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
 .tm-t{background:#000080;color:#fff;font-weight:700;padding:4px 8px}

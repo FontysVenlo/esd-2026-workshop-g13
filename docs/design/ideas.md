@@ -400,7 +400,7 @@ What the player learns: a program that takes your screen away is stopped by endi
 ### Comfort and safety
 
 * The colours flip once a second, and not at all if the player's system is set to reduce motion.
-* A "Sound off" button is always on the bar.
+* There is no mute button. The song stops when the level is won or left. The briefing tells players to turn their volume down first if they need to.
 * The level plays `idiot.mp3` from its own folder. If that file is missing, a jingle and a speech voice of our own play instead.
 
 ### Hints
