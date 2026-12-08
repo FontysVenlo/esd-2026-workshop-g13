@@ -38,6 +38,9 @@
 .home .xbtn:hover{border-color:#e68b2c}
 .home .note{font-size:12px;color:#444;margin:8px 10px}
 
+/* a command the player has to type, in the friend's messages */
+.home .cmd{font:700 1.25em "Courier New",monospace;background:#ffe45c;color:#111;padding:1px 6px;border-radius:3px}
+
 /* chat */
 .chat{display:flex;flex-direction:column;height:100%;background:#fff}
 .chat-head{padding:8px 10px;background:linear-gradient(#fff3b0,#ffd95a);border-bottom:1px solid #d6a800;font-size:13px}

@@ -121,9 +121,10 @@
     desk.appendChild(p);
     if (document.activeElement && desk.contains(document.activeElement)) document.activeElement.blur();
   }
-  function say(html) {
+  function say(html, ms) {
     G.chat.push(html);
-    if (G.b.chat) draw('chat'); else toast('Mila (ChatPal)', html, '', () => open('chat'));
+    // in a pop-up message the engine styles <b> as the small grey sender line, so bold parts go out as <strong>
+    if (G.b.chat) draw('chat'); else toast('Mila (ChatPal)', html.replace(/<(\/?)b\b/g, '<$1strong'), '', () => open('chat'), ms);
   }
 
   /* ---------- the worm, the countdown, restarts ---------- */
@@ -133,7 +134,7 @@
     if (!G.worm || !G.autostart) {
       G.worm = true; G.autostart = true; draw('taskmgr'); draw('startup');
       // the very first infection is silent: the countdown box is how the player finds out
-      if (G.hit) toast('Task Manager', G.firewall ? '<b>msblast.exe</b> is back. This hit came from inside your home network, where the firewall doesn\'t help.' : '<b>msblast.exe</b> is back. Another infected PC on the internet got in the same way the first one did.', 'bad', null, 5000);
+      if (G.hit) toast('Task Manager', G.firewall ? '<strong>msblast.exe</strong> is back. This hit came from inside your home network, where the firewall doesn\'t help.' : '<strong>msblast.exe</strong> is back. Another infected PC on the internet got in the same way the first one did.', 'bad', null, 5000);
     }
     G.hit = true;
     crash(t);
@@ -161,7 +162,8 @@
       G.busy = false; G.bootAt = Date.now(); G.attackAt = G.bootAt + (G.firewall ? LAN : RACE) * 1000;
       if (clean()) { finish(); return; }
       if (G.patched) nudge();
-      else if (!G.firewall) say('its back up, GO: <b>ncpa.cpl</b>, firewall, before they hit you again');
+      // stays up for the whole window, so the one thing to do in it can't be missed
+      else if (!G.firewall) say(`ITS BACK UP, GO!! you have ${RACE} seconds:<br>1. press <b>start</b><br>2. type <b class="cmd">ncpa.cpl</b> and hit enter<br>3. tick the <b>firewall</b> box`, RACE * 1000);
       else if (G.worm) say('firewall is on but the worm started with windows again. too slow for the download like this');
       else say('GO GO: <b>wupdmgr</b>, download, install, before the laptop hits you again');
       D.openApp('chat');
