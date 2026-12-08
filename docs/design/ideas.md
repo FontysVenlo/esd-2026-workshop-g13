@@ -186,99 +186,94 @@ The debrief mentions all three, plus the limit the police had to keep to: only w
 * 6 relays and 3 backend servers. The numbers that set the difficulty (team times, the 8-second wait, the 75-second list change, the 45-second backend countdown) are constants at the top of `game/levels/02-trojan/level.js`.
 * All addresses are made up per attempt from the ranges reserved for documentation.
 
+
 ## Level 3: Operation Triangulation (2023, zero-click spyware)
 
 **Type:** Spyware \
 **Player:** an analyst in Kaspersky's security team, Moscow headquarters \
-**Objective:** find the spyware on colleagues' iPhones, cut it off and report how it got in \
+**Objective:** find every infected iPhone, prove it, cut off the attackers, limit the damage and report how it got in \
 **Research:** [triangulation.md](../research/malware-types/spyware/triangulation.md)
 
-Same desktop as levels 1 and 2, with six apps: Mail, SIEM, MDM, Backup inspector, Corporate DNS and Incident report. The level has three parts. Each one teaches one thing about spyware: it hides, so you have to find it in data you already have; you prove it from evidence instead of guessing; and cleaning up has an order.
+Same desktop as levels 1 and 2, with eight apps: Mail, SIEM, MDM, Backup inspector, Terminal, Corporate DNS, Accounts and Incident report. Target play time: about 10 minutes.
+
+### Difficulty compared with levels 1 and 2
+
+Level 3 is meant to be the hardest so far, without becoming longer than about 10 minutes:
+
+* **Fewer labels.** The SIEM no longer marks domains as new and no longer counts suspicious domains per phone. The corporate DNS doesn't say what a domain is for or when it was first seen. Players check that themselves in the Terminal.
+* **Nobody says how many.** The incident report lists what the player has done (by name), not "x of y". The player decides when the incident is closed.
+* **A phone the network can't see.** One infected phone isn't on the office Wi-Fi when the level starts.
+* **The job doesn't end at cleanup.** The player has to work out what the spyware took and act on it.
+
+Kept on purpose: sorting the SIEM by data sent, the "What" column (e.g. "File download (iMessage attachment)"), the "aborted" mark on the failed update, and the live traffic counter.
 
 ### Part 1: something is talking
 
-* **Mail.** The SOC duty engineer reports the SIEM alert: phones on the mobile Wi-Fi keep sending megabytes to domains nobody has seen. Nobody installed or clicked anything. The head of research explains that an iPhone can't be scanned, only backed up, and sets two rules: no phone is erased before it has a backup, and Apple has to hear how it got in. IT reminds everyone not to block Apple's domains.
-* **SIEM.** Eleven phones, sortable by data sent. Four talk to new domains. Selecting a phone shows its connections for the day. On three phones the strange traffic starts right after a push from Apple's iMessage service and a 242 KB download from iCloud, and an iOS update download was aborted. The fourth (Mark Lebedev, Marketing) made one big upload to a new domain, with nothing before it.
-* **Live counter.** "To new domains right now" shows how many MB per minute are leaving. It drops as phones are cut off or cleaned, and reaches zero when the player is done.
-
-What the player learns: spyware doesn't announce itself. The first sign is often traffic, and the interesting part is what happened just before it.
+* **Mail.** The SOC duty engineer reports the alert. The head of research explains that an iPhone can only be backed up, not scanned, and sets three rules: no erase before a backup, look a domain up before you block it, and tell Apple how it got in. IT explains the difference between a block and a sinkhole. Sergei Volkov's office mentions he's back from a business trip at about 11:20, and his battery has been draining since the trip.
+* **SIEM.** The phones on the mobile Wi-Fi, sortable by data sent. On three phones (Orlov, Morozova, Smirnov) traffic to unfamiliar domains starts right after a push from Apple's iMessage service and a 242 KB download from iCloud, and an iOS update download was aborted. Every phone also talks to unfamiliar but harmless domains (a weather app, a news app, the company chat).
+* **Terminal.** `whois` and `dig` (also `nslookup`, `host`, `whois <ip>`). The attacker's domains were registered a few months ago, with the owner hidden, and run on rented virtual servers paid by the hour. The harmless ones are years old, with a named company behind them.
 
 ### Part 2: proof
 
-* **MDM.** Each phone has Back up, Update iOS, Restart and Erase & update. Backups run one at a time and take a few seconds each.
-* **Update iOS** fails on the three infected phones ("Software Update Failed"): a clue, because the real spyware blocked updates.
-* **Backup inspector.** Run the timeline check on a backup and read which programs used network data and which files changed, with a filter box. Infected phones show `IMTransferAgent` (an attachment arrives), an emptied folder under `Library/SMS/Attachments`, then `BackupAgent` using megabytes of data and a changed software-update setting. Every phone, clean or not, also shows `BackupAgent2` from last night's normal backup. The decoy phone's big upload belongs to the ClipVault app.
-* **Verdict.** The player marks each checked backup Infected or Clean.
+* **MDM.** Back up, Update iOS, Restart, Erase & update. Backups run one at a time. Volkov's phone can't be reached until it joins the Wi-Fi.
+* **Update iOS** fails on infected phones: a clue, because the real spyware blocked updates.
+* **Backup inspector.** The timeline check with a filter box. Infected phones show `IMTransferAgent`, an emptied folder under `Library/SMS/Attachments`, then `BackupAgent` using data. Every phone also shows the normal `BackupAgent2`. Volkov's timeline starts nine days earlier, on his trip.
+* **Verdict.** Infected or Clean per backup.
+* **The danger mail.** After the first confirmed infection, the head of research compares the SIEM with calendars: Smirnov's phone sent 28 MB during the hour-long management meeting while it lay face down, about an hour of compressed speech. The mail spells out what full spyware takes: microphone, keychain with VPN and email passwords, location, messages and app data. And that erasing a phone doesn't undo it.
 
-What the player learns: the proof is in the logs, and reading carefully matters. `BackupAgent` and `BackupAgent2` differ by one character, and only one of them is a sign of spyware.
+### Part 3: cut off, find the last phone, clean up, limit the damage
 
-### Part 3: cut it off, clean up, report
-
-* **Corporate DNS.** All domains the phones used today, with how many phones used them and when each was first seen. The player blocks the three control domains. The counter drops for each phone whose domains are all blocked.
-* **Erase & update** in the MDM, once a phone has a backup. The phone comes back on iOS 16.3, which the attack chain doesn't work on.
-* **Incident report.** A checklist (infected phones confirmed, control domains blocked, phones erased and updated) and one question: how did the spyware get onto the phones? Options: a tapped link in a text message, an iMessage attachment that ran without a tap, an App Store app, a charging cable.
-* **Win.** Sending the report with the right answer once the checklist is complete.
-
-What the player learns: containment and cleanup have an order (evidence, cut off, clean), and the most useful thing a victim company can do is tell the vendor, so the hole is closed for everyone.
+* **Corporate DNS.** Block or Sinkhole per domain. A sinkhole sends the phone to our own server and logs every attempt with the device name, newest first, at the top of the window.
+* **The hidden phone.** Volkov's phone joins the Wi-Fi about 2.5 minutes in (11:21 in game). If its domains are sinkholed, it appears in the sinkhole log with a toast. If they're only blocked, it never shows up in the SIEM or anywhere else: its only traces are the MDM (online, iOS 15.4.1) and the mail from his office.
+* **Erase & update** the four phones, after their backups.
+* **Accounts.** Reset passwords and sign out per person.
+* **Incident report.** What has been done (by name), what the attackers must be assumed to have (checkboxes), and how the spyware got in. Sending checks, in this order:
+  1. All three visible phones confirmed and erased, all attacker domains cut off.
+  2. Volkov's phone confirmed and erased. If not: "One more phone", which explains whether the sinkhole log already showed it or why a block hid it.
+  3. The damage assessment: audio, keychain, location, app data; not the file servers, and not "nothing".
+  4. The way in: an iMessage attachment that ran without a tap.
+  5. Passwords reset for all four owners. If not: someone signs in to an infected person's mailbox from the attacker's server with the right password.
+* **Win.** Sending a report that passes all five.
 
 ### Traps
 
 | Action | What happens | Cost |
 |---|---|---|
-| Erase an infected phone without a backup | "The evidence is gone": no proof, nothing for Apple. Rewound | +2:00 |
-| Restart an infected phone | Traffic stops, then 9 seconds later a new iMessage, a 242 KB attachment and the control domains again | +1:00 |
-| Block an Apple domain, Google or company mail | iMessage, iCloud or updates stop for the whole building. Undone | +1:00 |
-| Block the decoy's domain | Marketing's uploads stop, and nothing proved it was malicious. Undone | +1:00 |
-| Wrong verdict on a backup | The head of research asks you to read the timeline again | +1:00 |
-| Wrong answer in the report | Explanation of what the evidence shows | +1:00 |
-| Erase a clean phone | The owner complains. Counted as a wrong move | none |
+| Erase an infected phone without a backup | The evidence is gone. Rewound | +2:00 |
+| Restart an infected phone | Quiet for 9 seconds, then a new iMessage, a 242 KB attachment and the same domains again | +1:00 |
+| Block or sinkhole a domain people need (Apple, email, chat, weather, news, search) | Helpdesk floods. Undone | +1:00 |
+| Wrong verdict on a backup | Read the timeline again | +1:00 |
+| Send the report too early, with a missed phone, wrong damage, wrong way in or passwords not reset | Explanation, report not sent | +1:00 each |
+| Erase a clean phone | The owner complains | none |
 
 ### Hints
 
-1. Sort the SIEM by data out and look at what each suspicious phone did just before the strange traffic. Back up a phone in the MDM before you touch it.
-2. In the Backup inspector, filter on `Datausage`. One program is an old system program that has no reason to go online. A program with almost the same name is normal.
-3. The full path: Orlov, Morozova and Volkov are infected, Lebedev only uploads a video. Back up, mark infected on `BackupAgent` (not `BackupAgent2`), block the three unknown domains but not `clipvault-upload.example`, erase & update the three phones, report "an iMessage attachment that ran without a tap".
+1. Sort the SIEM by data out and look at what happened just before the traffic to unfamiliar domains. Back up before you touch a phone. Check domains with `whois` and `dig`.
+2. In the Backup inspector, filter on `Datausage`: one old program has no reason to go online. The attacker's domains are months old, owner hidden, cheap servers. Sinkhole rather than block. Read your mail: what did the spyware take?
+3. The full solution: Orlov, Morozova, Smirnov and Volkov; `BackupAgent`; sinkhole the three domains; erase and reset all four; damage = audio, passwords, location, app data; way in = iMessage attachment without a tap.
 
 ### Debrief
 
-* **What really happened:** the SIEM on Kaspersky's mobile Wi-Fi, backups checked with the Mobile Verification Toolkit, `BackupAgent` as the most reliable trace, the report on 1 June 2023 and `triangle_check` the day after.
-* **Zero-click, four zero-days, the ADJUST font instruction from the early nineties and the undocumented hardware feature.**
-* **What the implant did:** microphone (paused while the screen is in use or the battery is low), keychain, app databases, location.
-* **A reboot is not a fix:** no persistence, but reinfection and blocked updates. The advice was a factory reset plus an immediate update.
-* **Validators:** the attackers checked they weren't on a researcher's device, and were still caught by a security company.
-* **Apple's patches** in June and July 2023.
-* **Who was behind it:** unknown. The FSB's claim and Apple's denial, presented neutrally.
-* **It didn't disappear:** Coruna (2026) is an updated version of the framework.
-
-Stats shown: time, hints used, MB sent to the attackers, wrong moves.
+* **What really happened**, **zero-click**, **four zero-days**, **what the implant did**, **a reboot is not a fix**, **validators**, **Apple's patches**: as before.
+* **Why spyware like this is so dangerous** (new): training doesn't help against zero-click; the phone is a microphone, tracker and key ring in one; cleaning up doesn't undo what was taken and stolen passwords keep working; you only see what's on your network; it can run for years.
+* **Who was behind it** (neutral) and **it didn't disappear** (Coruna, 2026).
+* **Where the level simplified:** the time, the backups, the response steps (not described publicly by Kaspersky), how the player learns what was taken (the real module list came from analysing the implant; the 28 MB meeting and Volkov's trip are invented), and the made-up domains, registration data, IPs and people.
 
 Quiz:
 
 1. How did the spyware get onto the phones? (An iMessage attachment ran an exploit without any tap.)
-2. Why did Kaspersky check backups instead of scanning the phones? (iOS doesn't let any app look inside the system.)
+2. An infected phone is erased and updated. Why is the incident not over? (The attackers still have what it stole, such as saved passwords.)
 3. Why was a restart not a fix? (The attackers could infect the phone again, and the spyware blocked updates.)
-4. Which trace in the backups was the most reliable? (The old `BackupAgent` process using network data.)
+4. Why is a DNS sinkhole often better than a block? (Every device that calls the domain is logged.)
 
-Discussion question: your company's security team wants to back up and check the personal phones employees bring into the office. Is that acceptable? What would have to be agreed first, and what should the team be allowed to see?
-
-### Where the game simplifies
-
-| In the game | In reality |
-|---|---|
-| Minutes from alert to report | Spotted early in 2023, published in June after months of work |
-| One-click backup, ten-line timeline | iTunes or `idevicebackup2`, then `mvt-ios`; real timelines are long |
-| The player blocks the control domains | Kaspersky's write-ups don't describe their containment steps |
-| Made-up domains, phones and people | Kaspersky published the real control domains |
-
-The debrief mentions all four.
+Discussion questions: checking employees' personal phones for spyware; and who should be told that an hour-long management meeting was recorded.
 
 ### As built
 
-* Unlock keyword for the hub (said at the end of the mini-lecture): ZEROCLICK.
-* In-game date: "early 2023", starting at 11:06. The real day isn't public.
-* Time penalties: +2:00 for erasing an infected phone without a backup, +1:00 for each other trap in the table above.
-* Fixed scenario: the same three phones are infected in every attempt, so hint 3 can name them. The data is at the top of `game/levels/03-spyware/level.js` (`DEVICES`, `C2`, `DOMAINS`), and the backup time is the constant `BACKUP_SECS`.
-* Domains end in `.example`, which is reserved for examples, so none of them is a real server.
+* Unlock keyword: ZEROCLICK.
+* In-game date "early 2023", starting at 11:06. Volkov arrives after `ARRIVE_MS` (150 seconds). If a player sends the report before that, he arrives at that moment.
+* Fixed scenario, so hint 3 can name the phones. All data is at the top of `game/levels/03-spyware/level.js`: `DEVICES`, `C2`, `DOMAINS`, and the Terminal's `WHOIS`, `A` and `IPWHOIS` tables.
+* Domains end in `.example` and IP addresses come from the ranges reserved for documentation (192.0.2.x, 198.51.100.x, 203.0.113.x), except for Apple, Google and Microsoft, whose addresses are in their real ranges.
 
 
 ## Level 4: Blaster (2003, the countdown)

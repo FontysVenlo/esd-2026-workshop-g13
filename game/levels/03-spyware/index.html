@@ -18,10 +18,10 @@
       <h2>Operation Triangulation, early 2023</h2>
       <p>Kaspersky's headquarters in Moscow has a separate Wi-Fi network for staff phones, and the security team watches its traffic with their own monitoring system (a SIEM). This morning it flags something odd: several iPhones are sending megabytes of data to domains nobody in the building has heard of.</p>
       <p>The phone owners haven't installed anything strange or tapped any links. The phones look and work normally. There's no antivirus to run either: an iPhone doesn't let any app look inside the system.</p>
-      <p>Spyware is built to stay invisible. It doesn't encrypt files or demand money. It listens, reads and reports back for as long as nobody notices.</p>
+      <p>Spyware is built to stay invisible. It doesn't encrypt files or demand money. It listens, reads and reports back for as long as nobody notices. That makes it dangerous in a different way: by the time you find it, the damage is already done, and getting rid of it doesn't undo what it took.</p>
       <div class="role">
         <p><b>Your role.</b> You are an analyst in Kaspersky's security team. The phones belong to your colleagues, some of them senior managers.</p>
-        <p><b>Your mission.</b> Find out which phones are infected and prove it. Then cut the spyware off, clean the phones without destroying the evidence, and tell Apple how it got in. Work carefully: some actions on these phones have consequences.</p>
+        <p><b>Your mission.</b> Find <i>every</i> infected phone and prove it. Cut the attackers off, clean the phones without destroying the evidence, work out what the attackers got their hands on and make it useless, then tell Apple how it got in. Nobody will tell you when you've found them all. Work carefully: some actions on these phones have consequences.</p>
       </div>
       <div class="brief-actions">
         <button class="btn" id="bootBtn">Boot workstation</button>
@@ -53,9 +53,10 @@
     <b>PHONE INCIDENTS</b>
     <ol>
       <li>can't scan an iPhone. BACKUP it, read the timeline</li>
-      <li>no backup = no evidence. don't touch the phone before!!</li>
-      <li>block C2 on corp DNS, never Apple</li>
-      <li>report how it got in</li>
+      <li>no backup = no evidence!!</li>
+      <li>unknown domain? whois + dig FIRST</li>
+      <li>sinkhole &gt; block (you see who calls)</li>
+      <li>what did it take??</li>
     </ol>
     who uses data and shouldn't?
   </aside>
@@ -69,7 +70,7 @@
   <div class="debrief">
     <header style="display:grid;gap:10px">
       <div class="eyebrow" style="color:var(--ok)">Case file 03 - Solved</div>
-      <h2 id="dbTitle">You caught the spyware</h2>
+      <h2 id="dbTitle">You closed the incident</h2>
       <div class="stats" id="dbStats"></div>
     </header>
 
@@ -89,6 +90,15 @@
     </div>
 
     <section>
+      <h3>Why spyware like this is so dangerous</h3>
+      <p><b>Training doesn't help.</b> A zero-click attack needs no mistake from the victim. Nobody opened a strange link or installed an app, so "be careful what you click" protects nothing.</p>
+      <p><b>The phone is the perfect bug.</b> It goes into every meeting, knows where you are, holds your messages and stores the passwords to the company's systems. An implant with full control of it is a microphone, a tracker and a key ring in one.</p>
+      <p><b>Cleaning up is not the end.</b> Erasing a phone removes the spyware, not what it already sent. Recordings and messages can't be taken back. Stolen passwords keep working until they are changed, so the attackers can come back through the VPN or the mailbox long after the phone is clean.</p>
+      <p><b>You only see what's on your network.</b> One phone in this level was infected abroad. Network monitoring at the office can't see a phone in a hotel. Only once it came back did it show up, and only on the sinkhole, not with a block.</p>
+      <p><b>It is built to last.</b> The oldest traces were from 2019. Spyware that nobody notices can run for years, and every day adds to what the attackers have.</p>
+    </section>
+
+    <section>
       <h3>Who was behind it?</h3>
       <p>Publicly, nobody knows. Kaspersky described the attackers as a skilled, well-resourced group and didn't attribute the attack. On the same day as Kaspersky's report, Russia's security service FSB claimed that the US National Security Agency had hacked thousands of iPhones with Apple's help. Apple denied ever working with any government to put a backdoor in its products. The FSB gave no public evidence for its claim.</p>
     </section>
@@ -102,8 +112,9 @@
       <h3>Where this level simplified</h3>
       <p><b>The time.</b> You did it in minutes. Kaspersky spotted the traffic early in 2023 and published in June, after months of work to recover the exploits and the implant.</p>
       <p><b>The backups.</b> Kaspersky made the backups with iTunes or a command-line tool and checked them with the Mobile Verification Toolkit. Your one-click backup and short timeline are simplified versions of that.</p>
-      <p><b>Blocking the domains.</b> Kaspersky's public write-ups don't describe their containment steps. Blocking the control servers on the company's DNS is the standard first move, so the level includes it.</p>
-      <p><b>The domains and people.</b> The domains, phones and owners in this level are made up. Kaspersky published the real control domains in its first report.</p>
+      <p><b>The response.</b> Kaspersky's public write-ups don't describe how they contained the attack inside the company. Sinkholing or blocking the control domains, resetting the victims' passwords and assessing the damage are standard incident-response steps, so the level includes them. Kaspersky did not publish the details of what was stolen from its staff.</p>
+      <p><b>What the spyware took.</b> The real list of modules (microphone, keychain, location, app databases) came from Kaspersky's later analysis of the implant itself, not from comparing traffic with calendars. The 28 MB meeting upload and Sergei Volkov's trip are invented to make the danger visible.</p>
+      <p><b>The domains, servers and people.</b> The domains, registration details, IP addresses, phones and owners in this level are made up. Kaspersky published the real control domains in its first report.</p>
     </section>
 
     <section>
@@ -114,6 +125,7 @@
     <section class="discuss">
       <div class="eyebrow">Discuss with your neighbour</div>
       <p>Your company's security team wants to make backups of the personal phones employees bring into the office and check them for spyware. Is that acceptable? What would have to be agreed first, and what should the team be allowed to see?</p>
+      <p>And a second one: Andrei Smirnov's phone recorded an hour-long management meeting. Who should be told, and what would you tell them?</p>
     </section>
 
     <section>
