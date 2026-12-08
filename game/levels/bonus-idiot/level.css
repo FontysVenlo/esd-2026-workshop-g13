@@ -1,0 +1,30 @@
+/* bonus level: the warning on the briefing, the in-page windows, the bar and task manager */
+
+.warn{border:2px solid var(--alert);border-radius:6px;padding:12px 16px;background:rgba(255,84,70,.08);display:grid;gap:8px}
+.warn p{margin:0}
+
+.bonus{background:#008080;overflow:hidden}
+
+/* a window drawn in the page when the browser blocked the real one */
+.idiot{position:absolute;left:0;top:0;width:300px;height:230px;border:2px solid #000080;background:#fff;display:flex;flex-direction:column;box-shadow:4px 4px 0 rgba(0,0,0,.4);will-change:transform}
+.idiot-t{display:flex;justify-content:space-between;align-items:center;background:#000080;color:#fff;font:700 13px Arial,sans-serif;padding:3px 4px 3px 8px}
+.idiot-t button{width:20px;height:18px;padding:0;line-height:1;font-size:13px;background:#c0c0c0;border:1px solid #fff;border-right-color:#404040;border-bottom-color:#404040;color:#000}
+.idiot-b{flex:1;display:grid;place-content:center;text-align:center;font:700 22px Arial,sans-serif;background:#fff;color:#000;animation:flip 2s steps(1) infinite}
+.idiot-b .f{font-size:64px;line-height:1}
+/* one change a second, well below the rate that is a risk for photosensitive players */
+@keyframes flip{50%{background:#000;color:#fff}}
+
+/* the bar stays above the windows so task manager can always be reached */
+.bonus-bar{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:8000;display:flex;gap:12px;align-items:center;padding:0 10px;background:#c0c0c0;color:#000;font:13px Arial,sans-serif;border-top:2px solid #fff}
+.bonus-bar .btn{padding:4px 12px;font-size:13px;border-radius:0;background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040}
+.bonus-bar .btn.ghost{color:#000}
+.bonus-bar .esc{margin-left:auto;font-weight:700}
+.tm{position:absolute;left:10px;bottom:48px;z-index:8001;width:320px;background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;font:13px Arial,sans-serif;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+.tm-t{background:#000080;color:#fff;font-weight:700;padding:4px 8px}
+.tm table{width:100%;border-collapse:collapse;background:#fff}
+.tm td{padding:5px 8px;border-bottom:1px solid #ddd}
+.tm td:last-child{text-align:right}
+.run form{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:10px;background:#c0c0c0}
+.run input{font:13px Arial,sans-serif;padding:3px 5px;min-width:0;border:2px solid #404040;border-right-color:#fff;border-bottom-color:#fff}
+.run p{grid-column:1/-1;margin:0;min-height:1.3em;color:#a00}
+.tm button{font:12px Arial,sans-serif;background:#c0c0c0;color:#000;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;padding:2px 8px}

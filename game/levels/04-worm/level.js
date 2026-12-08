@@ -3,6 +3,7 @@
  * the desktop (icons, windows, taskbar, in-game clock) from shared/modes/desktop.js
  * the cheerful home-pc look and its decay are in level.css
  *
+ * the pc starts healthy: a few calm seconds with the friend's warning, then the first infection
  * every tool is opened by typing its name in the run box (start), as the friend passes them on
  * win path: restart (shutdown -r, or let the countdown run out) -> in the few seconds
  * before the next attack: ncpa.cpl and switch on the firewall -> after the next hit:
@@ -32,6 +33,8 @@
   const COUNT = 25, ATTACK = 15, FULL = 150, JUMP = 20;
   // seconds after a restart until the first attack arrives: the only time the firewall can be set
   const RACE = 10;
+  // calm seconds at the start, before the first infection: time to read the friend's warning
+  const FIRST = 4;
   // seconds between attacks once the firewall is on: it keeps the internet out, but not
   // the infected pc inside the home network, so there is no safe state before the patch
   const LAN = 30;
@@ -59,7 +62,7 @@
   /* ---------- state ---------- */
   function newState() {
     return {
-      worm: true, autostart: true, firewall: false, patch: 'none', dl: 0, patched: false, rpc: false,
+      worm: false, autostart: false, firewall: false, patch: 'none', dl: 0, patched: false, rpc: true, hit: false,
       decay: 0, peak: 0, tier: 0, shutAt: 0, attackAt: 0, bootAt: 0, popAt: 0, errAt: 0, busy: false,
       reboots: 0, t0: 0, chat: [], chatN: 0, runMsg: '', need: '', b: {},
     };
@@ -94,9 +97,9 @@
   /* ---------- the friend who passes on the fix ---------- */
   // [seconds after the start, message]
   const CHAT = [
-    [2, 'heyyy are you coming to the lake on saturday?? :D'],
-    [8, 'WAIT is your pc doing the shutdown countdown thing too?? ours did it all morning'],
-    [13, 'my brother fixed ours. press <b>start</b>, type <b>shutdown -a</b>, enter. that stops the countdown'],
+    [1, 'heyyy!! WARNING: theres a worm going round today. it got our pc this morning, it kept saying "shutting down in 60 seconds" and restarting. if yours does that, tell me!!'],
+    [8, 'oh no. its counting down isnt it?? dont panic, my brother fixed ours'],
+    [13, 'press <b>start</b>, type <b>shutdown -a</b>, enter. that stops the countdown'],
     [21, 'but he says windows stays half broken after that!! network stuff and windows update wont open until you restart properly: <b>shutdown -r</b>'],
     [30, 'and here is the trick: right after it boots you have like 10 SECONDS before the next infected pc gets you. in that time: start, <b>ncpa.cpl</b>, tick the <b>firewall</b> box. be fast'],
     [38, 'the firewall only keeps the INTERNET out tho. is your sisters laptop on?? if it has the worm too it keeps hitting you from inside the house, just slower'],
@@ -129,8 +132,10 @@
     if (G.patched) return;
     if (!G.worm || !G.autostart) {
       G.worm = true; G.autostart = true; draw('taskmgr'); draw('startup');
-      toast('Task Manager', G.firewall ? '<b>msblast.exe</b> is back. This hit came from inside your home network, where the firewall doesn\'t help.' : '<b>msblast.exe</b> is back. Another infected PC on the internet got in the same way the first one did.', 'bad', null, 5000);
+      // the very first infection is silent: the countdown box is how the player finds out
+      if (G.hit) toast('Task Manager', G.firewall ? '<b>msblast.exe</b> is back. This hit came from inside your home network, where the firewall doesn\'t help.' : '<b>msblast.exe</b> is back. Another infected PC on the internet got in the same way the first one did.', 'bad', null, 5000);
     }
+    G.hit = true;
     crash(t);
   }
   // the break-in crashes the rpc service: windows counts down to a restart, and until
@@ -268,7 +273,8 @@
       b.querySelector('input').onchange = e => {
         G.firewall = e.target.checked;
         // with the firewall on only the pc inside the house is left, and it takes longer to come round
-        G.attackAt = G.firewall ? Math.max(G.attackAt, G.bootAt + LAN * 1000) : Math.min(G.attackAt, Date.now() + RACE * 1000);
+        // the first infection comes whatever the player does in the calm seconds before it
+        if (G.hit) G.attackAt = G.firewall ? Math.max(G.attackAt, G.bootAt + LAN * 1000) : Math.min(G.attackAt, Date.now() + RACE * 1000);
         draw('net');
       };
     },
@@ -345,7 +351,7 @@
     },
     onStart(state) {
       // the pc was hit just before the level starts: the service is down and the countdown is running
-      G = state; G.t0 = G.bootAt = Date.now(); G.attackAt = G.t0 + ATTACK * 1000; G.shutAt = G.t0 + COUNT * 1000; G.popAt = G.t0 + 9000;
+      G = state; G.t0 = G.bootAt = Date.now(); G.attackAt = G.t0 + FIRST * 1000; G.popAt = G.t0 + 9000;
       setDecay(0); desk.dataset.tier = 0;
       $$('#icons .icon span').forEach((s, i) => { s.textContent = ICONS[i][1]; });
       D.openApp('chat');

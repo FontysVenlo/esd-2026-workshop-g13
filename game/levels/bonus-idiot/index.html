@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonus level: You Are An Idiot · Kill Switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="level.css">
+</head>
+<body>
+<!-- ================= BRIEFING ================= -->
+<div id="briefing" class="page hidden">
+  <div class="brief">
+    <div class="main">
+      <div class="eyebrow">Bonus case · Joke program</div>
+      <h2>You Are An Idiot, early 2000s</h2>
+      <p>You follow a link a friend sent you. A small window opens: three smiling faces, a silly song, and the words "you are an idiot". You close it. Six more open, and they are bouncing around your screen.</p>
+      <p>It deletes nothing and steals nothing. It is a <b>joke program</b>: all it does is take your screen away from you. In the early 2000s a web page was allowed to do that.</p>
+      <div class="warn" role="note">
+        <p><b>Heads-up: this level is loud.</b> It plays a song on repeat. There is a "Sound off" button at the bottom of the screen.</p>
+        <p>The windows flip between black and white once a second. If your system is set to reduce motion, they don't flip at all.</p>
+      </div>
+      <div class="role">
+        <p><b>Your mission.</b> You just followed the link, on a PC from that time. Make it stop, the way people had to then.</p>
+      </div>
+      <div class="brief-actions">
+        <button class="btn" id="bootBtn">Open the link</button>
+        <button class="btn ghost" data-exit>Back to levels</button>
+      </div>
+    </div>
+    <aside class="facts" aria-label="Key facts">
+      <div class="eyebrow">Key facts</div>
+      <dl>
+        <div><dt>Type</dt><dd>Joke program: annoys, but damages nothing</dd></div>
+        <div><dt>Way in</dt><dd>A link to a web page</dd></div>
+        <div><dt>What you see</dt><dd>Windows that bounce around and multiply when closed</dd></div>
+        <div><dt>Who wrote it</dt><dd>Unknown</dd></div>
+      </dl>
+      <p class="fine">The drawing in this level is our own, not the original animation.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= PLAY =================
+     The engine adds the HUD and toasts to #play. level.js adds the bar, Task Manager and the windows to #stage. -->
+<div id="play" class="hidden">
+<div id="stage" class="bonus"></div>
+</div>
+
+<!-- ================= DEBRIEF
+     The engine fills #dbTitle, #dbStats and #quiz. ================= -->
+<div id="debrief" class="page hidden">
+  <div class="debrief">
+    <header style="display:grid;gap:10px">
+      <div class="eyebrow" style="color:var(--ok)">Bonus case · Solved</div>
+      <h2 id="dbTitle">You made it stop</h2>
+      <div class="stats" id="dbStats"></div>
+    </header>
+
+    <section>
+      <h3>What really happened</h3>
+      <p>"You Are An Idiot" was a web page with a short animation of three smiling faces and a song. An early version carried a script that opened copies of the window faster than anyone could close them, and sent them bouncing around the screen. Nobody knows who made it.</p>
+      <p>It was a prank, and it worked because of what browsers allowed at the time: any page could open as many windows as it liked, move them anywhere, and open more when one was closed.</p>
+    </section>
+
+    <div class="cols">
+      <div class="box"><div class="eyebrow">What stopped it then</div><p>Ending the browser in Task Manager, or switching the computer off. Anything unsaved in other browser windows was lost with it.</p></div>
+      <div class="box"><div class="eyebrow">What stops it now</div><p>The browser. A page may only open a window when you click something, not by itself and not while you are closing one. A page may only move windows it opened itself. That is why this level had to fake the whole thing on a desktop inside the game.</p></div>
+      <div class="box"><div class="eyebrow">Why it belongs in a malware workshop</div><p>A joke program does no damage, but it does what all malware does: it runs code you did not ask for and takes control away from you. The defence was not an antivirus. It was changing what a web page is allowed to do.</p></div>
+    </div>
+
+    <section>
+      <h3>Check yourself</h3>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <section class="discuss">
+      <div class="eyebrow">Discuss with your neighbour</div>
+      <p>It deleted nothing and stole nothing. Is a prank that only takes your screen away still malware?</p>
+    </section>
+
+    <section>
+      <h3>Sources</h3>
+      <ul class="sources">
+        <li>Know Your Meme. <a href="https://knowyourmeme.com/memes/you-are-an-idiot">You Are An Idiot</a>.</li>
+        <li>MDN Web Docs. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/open">Window: open() method</a> (pop-up blocking).</li>
+        <li>MDN Web Docs. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/moveTo">Window: moveTo() method</a> (which windows a page may move).</li>
+      </ul>
+    </section>
+
+    <div class="brief-actions"><button class="btn" data-exit>Back to levels</button></div>
+  </div>
+</div>
+<script src="../../shared/core.js"></script>
+<script src="../../shared/engine.js"></script>
+<script src="level.js"></script>
+</body>
+</html>

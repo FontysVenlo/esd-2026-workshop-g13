@@ -54,7 +54,7 @@
     { id: 2, type: 'Trojan & botnet', name: 'Emotet', year: 2021, teaser: 'An invoice that isn\'t one, and a botnet that survives unless you take every server at once.', hash: '3e936aa2', path: 'levels/02-trojan/index.html', playable: true },
     { id: 3, type: 'Spyware', name: 'Operation Triangulation', year: 2023, teaser: 'Colleagues\' iPhones are sending data to domains nobody has heard of. Nobody tapped anything.', hash: 'dc0a47f5', path: 'levels/03-spyware/index.html', playable: true },
     { id: 4, type: 'Worm', name: 'Blaster', year: 2003, teaser: 'Your PC says it will shut down in 60 seconds. Again. The fix exists, if you can apply it in time.', hash: 'ea53b12d', path: 'levels/04-worm/index.html', playable: true },
-    { id: 5, type: 'Backdoor', name: 'xz utils', year: 2024, teaser: 'SSH logins got half a second slower. Nobody else noticed.', playable: false },
+    { id: 6, bonus: true, type: 'Joke program', name: 'You Are An Idiot', year: '2000s', teaser: 'Three smiling faces, one silly song. Close the window and see what happens.', hash: '72b36c24', path: 'levels/bonus-idiot/index.html', playable: true },
   ];
 
   window.KS = { $, $$, esc, rand, fmt, kw, progress, save, reset, markSolved, LEVELS };

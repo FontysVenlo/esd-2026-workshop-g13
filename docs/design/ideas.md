@@ -8,6 +8,7 @@ One section per level: what the player does, how they win and what the debrief s
 | 2 | Emotet | Built: [game/levels/02-trojan/](../../game/levels/02-trojan/), design below |
 | 3 | Operation Triangulation | Built: [game/levels/03-spyware/](../../game/levels/03-spyware/), design below |
 | 4 | Blaster | Built: [game/levels/04-worm/](../../game/levels/04-worm/), design below |
+| Bonus | You Are An Idiot | Built: [game/levels/bonus-idiot/](../../game/levels/bonus-idiot/), design below |
 
 ## Level 1: WannaCry (2017, the kill switch)
 
@@ -311,7 +312,7 @@ Four rules make this hard:
 
 The patch is therefore a second race: the download only fits between two hits if the worm is not running. The player has to end the worm and untick its startup entry right after a hit, restart, and get the patch downloaded and installed before the next one.
 
-The level starts with the service already crashed and the countdown running, so the first restart cannot be avoided.
+The level starts with a healthy PC and 4 calm seconds, in which the friend's first message warns about the worm. Then the first infection arrives, whatever the player has done, the service crashes and the countdown starts. So the first restart cannot be avoided.
 
 ### The fix, as passed on by a friend
 
@@ -372,8 +373,62 @@ Discussion question: the fix was free and had been out for 26 days. Who was resp
 
 * Unlock keyword for the hub (said at the end of the mini-lecture): MSBLAST.
 * In-game date: 12 August 2003, starting at 14:12.
-* The numbers that set the difficulty are constants at the top of `game/levels/04-worm/level.js`: a 25-second countdown, 10 seconds after a restart until the first hit, a hit every 15 seconds after that with the firewall off or every 30 seconds with it on, 150 seconds of running worm to full decay, +20% decay per forced restart, and a patch download of 60 seconds with the worm running or 15 without. A popup appears every 15 seconds at full health, down to every 4 seconds at low health, with at most 6 on screen.
+* The numbers that set the difficulty are constants at the top of `game/levels/04-worm/level.js`: 4 calm seconds before the first infection, a 25-second countdown, 10 seconds after a restart until the first hit, a hit every 15 seconds after that with the firewall off or every 30 seconds with it on, 150 seconds of running worm to full decay, +20% decay per forced restart, and a patch download of 60 seconds with the worm running or 15 without. A popup appears every 15 seconds at full health, down to every 4 seconds at low health, with at most 6 on screen.
 * Time penalty: +3:00 for reinstalling Windows at 100% decay. Nothing else costs time directly.
 * The timer in the top bar counts up as in the other levels. "PC health" in the taskbar shows the decay.
 * The look is in `game/levels/04-worm/level.css` and only applies to this level.
 * Ending `svchost.exe` in Task Manager starts a countdown too, as it did on a real PC.
+
+## Bonus level: You Are An Idiot (2000s, the joke program)
+
+**Type:** Joke program \
+**Player:** someone who followed a link a friend sent \
+**Objective:** make it stop
+
+Like every other level, this one runs on a fake desktop inside the page. Nothing touches the player's real browser or screen. It stays with what the original did and adds no tricks of its own.
+
+### How it plays
+
+* **Briefing with a heads-up.** The level is loud, and the windows flip between black and white.
+* **The window.** One small window opens: smiling faces and the words "you are an idiot", with the song on repeat. It bounces around the desktop by itself.
+* **Closing makes it worse.** Every window that is closed opens six more, up to 40 at once. Pressing Esc, the reflex escape key, opens six more as well.
+* **No shortcut to the fix.** There is no Task Manager button. The player presses Start, which opens a Run box, and has to type `taskmgr`. Anything else gets "Windows cannot find".
+* **Win.** In Task Manager, ending the browser process (`iexplore.exe`) closes every window at once. Ending one of the other two processes changes nothing.
+
+What the player learns: a program that takes your screen away is stopped by ending the program, not by fighting its windows, and browsers were later changed so a page can no longer do this.
+
+### Comfort and safety
+
+* The colours flip once a second, and not at all if the player's system is set to reduce motion.
+* A "Sound off" button is always on the bar.
+* The level plays `idiot.mp3` from its own folder. If that file is missing, a jingle and a speech voice of our own play instead.
+
+### Hints
+
+1. Count the windows before and after you close one.
+2. You can't win by clicking. What do you do with a program that won't stop?
+3. Start at the bottom left, type `taskmgr`, Enter, then end `iexplore.exe`.
+
+### Debrief
+
+* **What really happened:** a prank web page whose early version opened copies of itself faster than they could be closed. Its author is unknown.
+* **What stopped it then:** ending the browser, or switching the PC off.
+* **What stops it now:** pop-up blockers, and rules about which windows a page may open and move. That is why the level fakes it on a desktop inside the game.
+* **Why it is in a malware workshop:** no damage, but still code you did not ask for taking control.
+
+Discussion question: it deleted nothing and stole nothing. Is a prank that only takes your screen away still malware?
+
+### Where the game simplifies
+
+| In the game | In reality |
+|---|---|
+| Windows on a fake desktop | Real browser windows moving across the real screen |
+| Six new windows per closed one | The usual description of the original. We could not check the original script |
+| Start, Run, `taskmgr` | Most people pressed Ctrl+Alt+Del, which a web page cannot imitate |
+
+### As built
+
+* Unlock keyword for the hub: BONUS.
+* The limits (40 windows, 6 per closed one, window size) are constants at the top of `game/levels/bonus-idiot/level.js`.
+* The hub shows the card as "BONUS" instead of a level number.
+* No separate research file. The sources are in the level's debrief.
