@@ -89,6 +89,7 @@ The debrief mentions the first, second and last.
 * In-game date: 12 May 2017, starting at 14:47.
 * Time penalty: +2:00 for running the sample on the workstation. Nothing else costs time.
 * Buying other domains is possible and does nothing, apart from a comment from the bank.
+* The desktop is styled after a 2017 desktop (flat, square windows, white title bars, dark taskbar, a light beam on a deep blue wallpaper). The look is in `game/levels/01-ransomware/level.css`, scoped to `body.y2017`, so the briefing and debrief keep the shared look.
 
 ## Level 2: Emotet (2021, Operation LadyBird)
 
@@ -185,6 +186,7 @@ The debrief mentions all three, plus the limit the police had to keep to: only w
 * Time penalties: +2:00 for clicking "Enable content" on the workstation, +1:00 for a strike with a team missing or a wrong update. Losing the backend costs no extra time, but the operation starts over.
 * 6 relays and 3 backend servers. The numbers that set the difficulty (team times, the 8-second wait, the 75-second list change, the 45-second backend countdown) are constants at the top of `game/levels/02-trojan/level.js`.
 * All addresses are made up per attempt from the ranges reserved for documentation.
+* The desktop is styled after a managed 2021 workstation (light taskbar, title bars in a navy accent colour, navy wallpaper with the team name). The look is in `game/levels/02-trojan/level.css`, scoped to `body.y2021`.
 
 
 ## Level 3: Operation Triangulation (2023, zero-click spyware)
@@ -274,6 +276,7 @@ Discussion questions: checking employees' personal phones for spyware; and who s
 * In-game date "early 2023", starting at 11:06. Volkov arrives after `ARRIVE_MS` (150 seconds). If a player sends the report before that, he arrives at that moment.
 * Fixed scenario, so hint 3 can name the phones. All data is at the top of `game/levels/03-spyware/level.js`: `DEVICES`, `C2`, `DOMAINS`, and the Terminal's `WHOIS`, `A` and `IPWHOIS` tables.
 * Domains end in `.example` and IP addresses come from the ranges reserved for documentation (192.0.2.x, 198.51.100.x, 203.0.113.x), except for Apple, Google and Microsoft, whose addresses are in their real ranges.
+* The desktop is styled after a 2023 desktop (dark mode, rounded windows, a translucent centred taskbar, a soft colour bloom as wallpaper). The look is in `game/levels/03-spyware/level.css`, scoped to `body.y2023`.
 
 
 ## Level 4: Blaster (2003, the countdown)

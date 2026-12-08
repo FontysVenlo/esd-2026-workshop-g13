@@ -1,0 +1,41 @@
+/* level 03: a security-operations workstation in early 2023, styled after a desktop of that year:
+   dark mode, rounded windows, a translucent taskbar with everything centred, a soft colour bloom as wallpaper.
+   Everything is scoped to body.y2023, so the briefing and debrief keep the shared look. */
+
+.y2023 {
+  --os: 'Segoe UI Variable', 'Segoe UI', 'Selawik', system-ui, -apple-system, sans-serif;
+  --accent23: #4cc2ff;
+}
+
+/* wallpaper: dark with a soft bloom of blue and violet */
+.y2023 #desktop {
+  background:
+    radial-gradient(560px 400px at 58% 44%, rgba(120, 150, 255, .80), transparent 70%),
+    radial-gradient(680px 460px at 42% 62%, rgba(160, 90, 240, .70), transparent 72%),
+    radial-gradient(520px 360px at 70% 66%, rgba(40, 175, 235, .65), transparent 70%),
+    linear-gradient(160deg, #0d0f1f, #161838 50%, #090a16);
+}
+.y2023 #desktop::before { display: none; }
+.y2023 .wallmark { font: 600 12px var(--os); letter-spacing: .4em; color: rgba(255, 255, 255, .14); }
+
+.y2023 .icon { font-family: var(--os); font-size: 12px; border-radius: 6px; }
+.y2023 .icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
+
+/* taskbar: translucent, everything centred, clock on the right */
+.y2023 .taskbar { justify-content: center; background: rgba(28, 30, 40, .82); backdrop-filter: blur(18px); border-top: 1px solid rgba(255, 255, 255, .08); gap: 6px; font-family: var(--os); }
+.y2023 .start { display: flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 6px; background: rgba(255, 255, 255, .07); color: #fff; font: 600 12.5px var(--os); letter-spacing: .04em; }
+.y2023 .start:hover { background: rgba(255, 255, 255, .13); }
+.y2023 .tasks { flex: 0 1 auto; gap: 6px; }
+.y2023 .task { height: 34px; background: rgba(255, 255, 255, .05); border: 0; border-radius: 6px; color: #fff; padding: 0 14px; font: 400 12.5px var(--os); max-width: 200px; position: relative; }
+.y2023 .task:hover { background: rgba(255, 255, 255, .11); }
+.y2023 .task.active { background: rgba(255, 255, 255, .12); box-shadow: inset 0 -3px 0 -1px var(--accent23); }
+.y2023 .clock { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 400 12px/1.35 var(--os); color: #fff; text-align: right; }
+
+/* windows: rounded corners, dark title bars, thin light frame */
+.y2023 .win { border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 16px 48px rgba(0, 0, 0, .55); }
+.y2023 .win.focused { border-color: rgba(76, 194, 255, .55); }
+.y2023 .win .titlebar, .y2023 .dialog .titlebar { background: #202020; color: #9a9a9a; font: 400 12.5px var(--os); padding: 0 0 0 14px; height: 32px; }
+.y2023 .win.focused .titlebar, .y2023 .dialog .titlebar { background: #202020; color: #fff; }
+.y2023 .win .titlebar button, .y2023 .dialog .titlebar button { width: 46px; height: 32px; border-radius: 0; color: #fff; font-size: 18px; }
+.y2023 .win .titlebar button:hover, .y2023 .dialog .titlebar button:hover { background: #c42b1c; color: #fff; }
+.y2023 .dialog { border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); }

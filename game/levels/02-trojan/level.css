@@ -1,0 +1,40 @@
+/* level 02: a managed police workstation in January 2021, styled after a corporate desktop of that year:
+   light taskbar, title bars in the organisation's navy accent colour, a plain navy wallpaper with the team name.
+   Everything is scoped to body.y2021, so the briefing and debrief keep the shared look. */
+
+.y2021 {
+  --os: 'Segoe UI', 'Selawik', system-ui, -apple-system, sans-serif;
+  --navy21: #1c3a78;
+}
+
+/* wallpaper: managed-PC navy with fine diagonal lines and a faint emblem ring */
+.y2021 #desktop {
+  background:
+    radial-gradient(circle at 74% 42%, transparent 0 118px, rgba(255, 255, 255, .07) 119px 125px, transparent 126px 150px, rgba(255, 255, 255, .05) 151px 154px, transparent 155px),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, #22407f, #132a5a 55%, #0b1a3b);
+}
+.y2021 #desktop::before { display: none; }
+.y2021 .wallmark { right: auto; left: 50%; bottom: 72px; transform: translateX(-50%); font: 600 13px var(--os); letter-spacing: .45em; color: rgba(255, 255, 255, .22); }
+
+.y2021 .icon { font-family: var(--os); font-size: 12px; border-radius: 0; }
+.y2021 .icon:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .32); }
+
+/* taskbar: light theme, dark text */
+.y2021 .taskbar { background: rgba(238, 240, 244, .96); border-top: 1px solid #c9ced8; padding: 0; gap: 2px; font-family: var(--os); }
+.y2021 .start { height: 100%; display: flex; align-items: center; padding: 0 18px; color: #fff; background: var(--navy21); font: 600 12.5px var(--os); letter-spacing: .06em; }
+.y2021 .start:hover { filter: brightness(1.15); }
+.y2021 .tasks { height: 100%; gap: 2px; }
+.y2021 .task { height: 100%; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: #1a1a1a; padding: 0 16px; font: 400 12.5px var(--os); max-width: 200px; }
+.y2021 .task:hover { background: rgba(0, 0, 0, .06); }
+.y2021 .task.active { background: rgba(28, 58, 120, .12); border-bottom-color: var(--navy21); }
+.y2021 .clock { font: 400 12px/1.35 var(--os); color: #1a1a1a; padding: 0 14px; text-align: center; }
+
+/* windows: square, title bars in the accent colour */
+.y2021 .win { border-radius: 0; border: 1px solid #7a8496; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); }
+.y2021 .win.focused { border-color: var(--navy21); }
+.y2021 .win .titlebar, .y2021 .dialog .titlebar { background: #e9ecf2; color: #6b7280; font: 400 12.5px var(--os); padding: 0 0 0 12px; height: 31px; }
+.y2021 .win.focused .titlebar, .y2021 .dialog .titlebar { background: var(--navy21); color: #fff; }
+.y2021 .win .titlebar button, .y2021 .dialog .titlebar button { width: 46px; height: 31px; border-radius: 0; color: inherit; font-size: 18px; }
+.y2021 .win .titlebar button:hover, .y2021 .dialog .titlebar button:hover { background: #e81123; color: #fff; }
+.y2021 .dialog { border-radius: 0; border: 1px solid var(--navy21); }

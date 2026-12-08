@@ -1,0 +1,42 @@
+/* level 01: Marcus Hutchins's workstation in May 2017, styled after a desktop of that year:
+   flat and square, a dark taskbar, white title bars with an accent-blue frame, light beams on a deep blue wallpaper.
+   Everything is scoped to body.y2017, so the briefing and debrief keep the shared look. */
+
+.y2017 {
+  --os: 'Segoe UI', 'Selawik', system-ui, -apple-system, sans-serif;
+  --accent17: #0078d7;
+}
+
+/* wallpaper: deep blue with a diagonal beam of light */
+.y2017 #desktop {
+  background:
+    linear-gradient(112deg, transparent 36%, rgba(120, 190, 255, .16) 44%, rgba(185, 225, 255, .34) 49.5%, rgba(120, 190, 255, .14) 55%, transparent 63%),
+    linear-gradient(98deg, transparent 52%, rgba(120, 190, 255, .10) 58%, transparent 66%),
+    radial-gradient(760px 520px at 50% 52%, rgba(52, 128, 226, .55), transparent 70%),
+    linear-gradient(#04122a, #0a2a57 55%, #030d20);
+}
+.y2017 #desktop::before { display: none; }
+.y2017 .wallmark { font: 600 12px var(--os); letter-spacing: .4em; color: rgba(255, 255, 255, .12); }
+
+/* icons: square selection, small system font */
+.y2017 .icon { font-family: var(--os); font-size: 12px; border-radius: 0; }
+.y2017 .icon:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); }
+
+/* taskbar: flat black strip, tabs with an underline for the active window */
+.y2017 .taskbar { background: rgba(14, 14, 16, .94); border-top: 0; padding: 0; gap: 2px; font-family: var(--os); }
+.y2017 .start { height: 100%; display: flex; align-items: center; padding: 0 18px; color: #fff; font: 600 12.5px var(--os); letter-spacing: .04em; background: rgba(255, 255, 255, .06); }
+.y2017 .start:hover { background: rgba(255, 255, 255, .14); }
+.y2017 .tasks { height: 100%; gap: 2px; }
+.y2017 .task { height: 100%; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: #fff; padding: 0 16px; font: 400 12.5px var(--os); max-width: 200px; }
+.y2017 .task:hover { background: rgba(255, 255, 255, .10); }
+.y2017 .task.active { background: rgba(255, 255, 255, .16); border-bottom-color: #76b9ed; }
+.y2017 .clock { font: 400 12px/1.35 var(--os); color: #fff; padding: 0 14px; text-align: center; }
+
+/* windows: square corners, 1px frame in the accent colour, white title bar with wide caption buttons */
+.y2017 .win { border-radius: 0; border: 1px solid #3c3c3c; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
+.y2017 .win.focused { border-color: var(--accent17); }
+.y2017 .win .titlebar, .y2017 .dialog .titlebar { background: #fff; color: #9a9a9a; font: 400 12.5px var(--os); padding: 0 0 0 12px; height: 31px; }
+.y2017 .win.focused .titlebar, .y2017 .dialog .titlebar { background: #fff; color: #111; }
+.y2017 .win .titlebar button, .y2017 .dialog .titlebar button { width: 46px; height: 31px; border-radius: 0; color: #111; font-size: 18px; }
+.y2017 .win .titlebar button:hover, .y2017 .dialog .titlebar button:hover { background: #e81123; color: #fff; }
+.y2017 .dialog { border-radius: 0; border: 1px solid var(--accent17); }
