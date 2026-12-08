@@ -32,9 +32,9 @@
   // seconds of running worm until the pc is dead, decay added by a forced restart
   const COUNT = 25, ATTACK = 15, FULL = 150, JUMP = 20;
   // seconds after a restart until the first attack arrives: the only time the firewall can be set
-  const RACE = 10;
+  const RACE = 18;
   // calm seconds at the start, before the first infection: time to read the friend's warning
-  const FIRST = 4;
+  const FIRST = 5;
   // seconds between attacks once the firewall is on: it keeps the internet out, but not
   // the infected pc inside the home network, so there is no safe state before the patch
   const LAN = 30;
@@ -101,7 +101,7 @@
     [8, 'oh no. its counting down isnt it?? dont panic, my brother fixed ours'],
     [13, 'press <b>start</b>, type <b>shutdown -a</b>, enter. that stops the countdown'],
     [21, 'but he says windows stays half broken after that!! network stuff and windows update wont open until you restart properly: <b>shutdown -r</b>'],
-    [30, 'and here is the trick: right after it boots you have like 10 SECONDS before the next infected pc gets you. in that time: start, <b>ncpa.cpl</b>, tick the <b>firewall</b> box. be fast'],
+    [30, `and here is the trick: right after it boots you have like ${RACE} SECONDS before the next infected pc gets you. in that time: start, <b>ncpa.cpl</b>, tick the <b>firewall</b> box. be fast`],
     [38, 'the firewall only keeps the INTERNET out tho. is your sisters laptop on?? if it has the worm too it keeps hitting you from inside the house, just slower'],
     [46, 'so you need the patch <b>MS03-026</b>: <b>wupdmgr</b>, download, install, restart. the download has to finish between two hits'],
     [54, 'it only downloads fast enough if the worm isnt running: <b>taskmgr</b>, end <b>msblast.exe</b>'],
@@ -334,7 +334,7 @@
     mode: D.mode({ label: 'start', clock: { start: [14, 12], speed: 6, date: '12/08/2003' }, icons: ICONS, apps }),
     hints: [
       'Everything is opened from <span class="mono">start</span>: type a command and press Enter. <span class="mono">shutdown -a</span> stops the countdown, but Windows stays half broken until a real restart: <span class="mono">shutdown -r</span>.',
-      'The crashes are caused by other infected PCs. Right after a restart you have about 10 seconds before the next hit: use them for <span class="mono">ncpa.cpl</span> and the firewall box. The firewall only slows the hits down to one every 30 seconds, because one infected PC is inside your home network.',
+      `The crashes are caused by other infected PCs. Right after a restart you have about ${RACE} seconds before the next hit: use them for <span class="mono">ncpa.cpl</span> and the firewall box. The firewall only slows the hits down to one every ${LAN} seconds, because one infected PC is inside your home network.`,
       'The order that works: <span class="mono">shutdown -r</span>, at once <span class="mono">ncpa.cpl</span> and tick the firewall. After the next hit: <span class="mono">taskmgr</span> and end msblast.exe, <span class="mono">msconfig</span> and untick windows auto update, <span class="mono">shutdown -r</span>. As soon as it is back up: <span class="mono">wupdmgr</span>, download, install, restart. Close popups with their small x.',
     ],
     newState,

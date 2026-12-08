@@ -306,13 +306,13 @@ A box appears: "This system is shutting down. Please save all work in progress. 
 Four rules make this hard:
 
 * **A crash lasts until the next restart.** The countdown appears because the worm's break-in crashed a Windows service. `shutdown -a` stops the countdown but does not bring the service back: network settings and Windows Update answer "The RPC server is unavailable" until Windows has restarted.
-* **After every restart there is a race.** About 10 seconds after the PC is back up, the next infected PC attacks and the service crashes again. The firewall can only be switched on inside that window.
+* **After every restart there is a race.** About 18 seconds after the PC is back up, the next infected PC attacks and the service crashes again. The firewall can only be switched on inside that window.
 * **The firewall does not make the PC safe.** It keeps the internet out, but a second infected PC is inside the home network (the sister's laptop). With the firewall on, a hit still comes about every 30 seconds. Every hit crashes the service again and puts the worm and its startup entry back. Nothing is safe until the patch is installed.
 * **Popups.** Spam windows of the time (ads, "Messenger Service" messages) appear on top of everything and take the keyboard away from whatever the player is typing. They come faster as health drops. Clicking the ad itself opens two more. Only the small x closes one.
 
 The patch is therefore a second race: the download only fits between two hits if the worm is not running. The player has to end the worm and untick its startup entry right after a hit, restart, and get the patch downloaded and installed before the next one.
 
-The level starts with a healthy PC and 4 calm seconds, in which the friend's first message warns about the worm. Then the first infection arrives, whatever the player has done, the service crashes and the countdown starts. So the first restart cannot be avoided.
+The level starts with a healthy PC and 5 calm seconds, in which the friend's first message warns about the worm. Then the first infection arrives, whatever the player has done, the service crashes and the countdown starts. So the first restart cannot be avoided.
 
 ### The fix, as passed on by a friend
 
@@ -321,7 +321,7 @@ The friend's older brother found the steps on the internet. They arrive in the c
 | Step | Typed in the Run box | What it does | If it is skipped or done too late |
 |---|---|---|---|
 | Stop the countdown | `shutdown -a` | Stops the restart that is counting down. Windows stays half broken | The PC restarts by force and loses 20% health |
-| Restart properly | `shutdown -r` | Brings the crashed service back and starts the 10-second race | Network settings and Windows Update stay unavailable |
+| Restart properly | `shutdown -r` | Brings the crashed service back and starts the 18-second race | Network settings and Windows Update stay unavailable |
 | Switch on the firewall | `ncpa.cpl`, then tick the box | Hits come every 30 seconds instead of every 10 to 15 | There is never enough time between two hits for the patch |
 | End `msblast.exe` | `taskmgr` | The worm stops running, health stops dropping and the connection is fast again. The next hit brings it back | Health keeps dropping and the patch download is too slow to fit between two hits |
 | Untick "windows auto update" | `msconfig` | The worm does not start with Windows at the next restart. The next hit ticks it again | The worm runs again after the restart and slows the download |
@@ -334,7 +334,7 @@ All six commands are real Windows XP commands. Below 65% health the Run box star
 ### Hints
 
 1. Everything is opened from start. `shutdown -a` stops the countdown, but Windows stays half broken until a real restart: `shutdown -r`.
-2. Right after a restart there are about 10 seconds before the next hit: use them for `ncpa.cpl` and the firewall box. The firewall only slows the hits down to one every 30 seconds.
+2. Right after a restart there are about 18 seconds before the next hit: use them for `ncpa.cpl` and the firewall box. The firewall only slows the hits down to one every 30 seconds.
 3. The full order: `shutdown -r`, at once `ncpa.cpl` and the firewall. After the next hit: `taskmgr` (end msblast.exe), `msconfig` (untick windows auto update), `shutdown -r`. As soon as it is back up: `wupdmgr`, download, install, restart. Close popups with their small x.
 
 ### Debrief
@@ -365,7 +365,7 @@ Discussion question: the fix was free and had been out for 26 days. Who was resp
 | Decay reaches 100% in a few minutes | A PC could go on restarting for days |
 | A friend passes on the steps | The steps were on Microsoft's and CERT's websites and on forums |
 | The patch downloads in under a minute | On a dial-up line it took much longer |
-| Ten seconds between a restart and the next attack | The time varied from PC to PC |
+| Eighteen seconds between a restart and the next attack | The time varied from PC to PC |
 | An infected laptop inside the house keeps getting past the firewall | Invented for the game, so that nothing is safe before the patch. Blaster did also spread inside local networks |
 | Spam popups | Part of using Windows XP in 2003, but not caused by Blaster |
 
@@ -373,7 +373,7 @@ Discussion question: the fix was free and had been out for 26 days. Who was resp
 
 * Unlock keyword for the hub (said at the end of the mini-lecture): MSBLAST.
 * In-game date: 12 August 2003, starting at 14:12.
-* The numbers that set the difficulty are constants at the top of `game/levels/04-worm/level.js`: 4 calm seconds before the first infection, a 25-second countdown, 10 seconds after a restart until the first hit, a hit every 15 seconds after that with the firewall off or every 30 seconds with it on, 150 seconds of running worm to full decay, +20% decay per forced restart, and a patch download of 60 seconds with the worm running or 15 without. A popup appears every 15 seconds at full health, down to every 4 seconds at low health, with at most 6 on screen.
+* The numbers that set the difficulty are constants at the top of `game/levels/04-worm/level.js`: 5 calm seconds before the first infection, a 25-second countdown, 18 seconds after a restart until the first hit, a hit every 15 seconds after that with the firewall off or every 30 seconds with it on, 150 seconds of running worm to full decay, +20% decay per forced restart, and a patch download of 60 seconds with the worm running or 15 without. A popup appears every 15 seconds at full health, down to every 4 seconds at low health, with at most 6 on screen.
 * Time penalty: +3:00 for reinstalling Windows at 100% decay. Nothing else costs time directly.
 * The timer in the top bar counts up as in the other levels. "PC health" in the taskbar shows the decay.
 * The look is in `game/levels/04-worm/level.css` and only applies to this level.

@@ -31,7 +31,14 @@
       const it = { x: rand(Math.max(1, stage.clientWidth - W)), y: rand(Math.max(1, stage.clientHeight - H - 40)), vx: (6 + rand(7)) * (rand(2) ? 1 : -1), vy: (6 + rand(7)) * (rand(2) ? 1 : -1) };
       it.el = document.createElement('div'); it.el.className = 'idiot';
       it.el.innerHTML = `<div class="idiot-t"><span>You are an idiot</span><button aria-label="Close window">×</button></div><div class="idiot-b">${FACE}</div>`;
-      it.el.querySelector('button').onclick = () => { G.items = G.items.filter(x => x !== it); it.el.remove(); G.closed++; spawn(CLONES); };
+      const close = () => {
+        if (!G.items.includes(it)) return;
+        G.items = G.items.filter(x => x !== it); it.el.remove(); G.closed++; spawn(CLONES);
+      };
+      // the window moves on while the mouse button is down, so a click (press and release on the
+      // same spot) almost never lands: the x reacts to the press, and click stays for the keyboard
+      const x = it.el.querySelector('button');
+      x.onpointerdown = close; x.onclick = close;
       stage.appendChild(it.el);
       G.items.push(it);
     }
