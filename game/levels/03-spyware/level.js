@@ -5,9 +5,8 @@
  * win path: in the SIEM spot the phones whose traffic to unfamiliar domains starts right after
  * an iMessage push and a 242 KB iCloud download -> back them up in the MDM -> in the Backup
  * inspector mark a phone infected when the old "BackupAgent" process used network data
- * (BackupAgent2 is normal) -> check unfamiliar domains in the Terminal (whois, dig): the
- * attacker's are months old, owner hidden, on cheap servers -> sinkhole (or block) them on the
- * corporate DNS -> the sinkhole log reveals Sergei Volkov's phone, which joins the Wi-Fi after
+ * (BackupAgent2 is normal) -> sinkhole (or block) the three attacker domains, first seen
+ * today, on the corporate DNS -> the sinkhole log reveals Sergei Volkov's phone, which joins the Wi-Fi after
  * a business trip -> erase & update all four phones -> reset the four owners' passwords
  * (the spyware stole the keychain) -> incident report: what was taken, and the way in
  * (an iMessage attachment that ran without a tap)
@@ -20,6 +19,16 @@
   const { $$, esc, fmt } = window.KS;
   const { toast, dialog, later, win, penalty } = window.KS.game;
   const { openApp, gameClock } = window.KS.desktop;
+
+  // this level's desktop icons live here, so the level doesn't depend on shared/modes/desktop.js
+  Object.assign(window.KS.desktop.ICON, {
+    siem: '<svg viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="26" rx="3" fill="#121b2b" stroke="#5b6b85"/><rect x="7" y="22" width="4" height="6" fill="#7cb4ff"/><rect x="13" y="18" width="4" height="10" fill="#7cb4ff"/><rect x="19" y="20" width="4" height="8" fill="#7cb4ff"/><rect x="25" y="11" width="4" height="17" fill="#ff5446"/><rect x="31" y="21" width="3" height="7" fill="#7cb4ff"/><rect x="15" y="33" width="10" height="3" rx="1" fill="#9fb0cc"/></svg>',
+    mdm: '<svg viewBox="0 0 40 40"><rect x="8" y="4" width="16" height="30" rx="3" fill="#26354f" stroke="#9fb0cc" stroke-width="1.4"/><rect x="10.5" y="8" width="11" height="20" rx="1" fill="#1f5591"/><rect x="18" y="12" width="16" height="25" rx="3" fill="#26354f" stroke="#9fb0cc" stroke-width="1.4"/><rect x="20.5" y="16" width="11" height="16" rx="1" fill="#37d39a"/><circle cx="26" cy="34.5" r="1" fill="#9fb0cc"/></svg>',
+    backup: '<svg viewBox="0 0 40 40"><rect x="5" y="4" width="20" height="30" rx="3" fill="#26354f" stroke="#9fb0cc" stroke-width="1.4"/><rect x="8" y="8" width="14" height="20" rx="1" fill="#0b0f16"/><path d="M10 13h10M10 17h7M10 21h9" stroke="#37d39a" stroke-width="1.6"/><circle cx="28" cy="28" r="7" fill="none" stroke="#ffb23f" stroke-width="3"/><path d="M33 33l4 4" stroke="#ffb23f" stroke-width="3.4" stroke-linecap="round"/></svg>',
+    firewall: '<svg viewBox="0 0 40 40"><rect x="4" y="7" width="32" height="26" rx="2" fill="#8a2a1f"/><path d="M4 15.5h32M4 24h32M14 7v8.5M26 7v8.5M9 15.5V24M20 15.5V24M31 15.5V24M14 24v9M26 24v9" stroke="#e8a090" stroke-width="1.4"/></svg>',
+    accounts: '<svg viewBox="0 0 40 40"><rect x="3" y="7" width="34" height="26" rx="3" fill="#1f5591" stroke="#7cb4ff" stroke-width="1.4"/><circle cx="14" cy="17" r="4.6" fill="#eef3fa"/><path d="M6.5 29.5c0-5 3.4-7.6 7.5-7.6s7.5 2.6 7.5 7.6z" fill="#eef3fa"/><circle cx="28.5" cy="16" r="4" fill="none" stroke="#ffb23f" stroke-width="2.6"/><path d="M28.5 20v9M28.5 24.5h3M28.5 28h2.4" stroke="#ffb23f" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    report: '<svg viewBox="0 0 40 40"><path d="M9 3h16l7 7v27H9z" fill="#fff" stroke="#9aa6b8"/><path d="M25 3v7h7" fill="#e5e9f0" stroke="#9aa6b8"/><path d="M13 17l2.5 2.5L20 15M13 25l2.5 2.5L20 23" fill="none" stroke="#1d8a5a" stroke-width="2"/><path d="M22 18h6M22 26h6" stroke="#9aa6b8" stroke-width="1.6"/></svg>',
+  });
 
   // this attempt's state, set in onStart
   let G = null;
@@ -38,29 +47,26 @@
   // inf: infected, c2: which control domains it talks to, hit: when the iMessage arrived
   // away: not on the office Wi-Fi when the level starts. out: MB sent today
   const DEVICES = [
-    { id: 'd01', model: 'iPhone 13', owner: 'Anna Belova', team: 'Legal', ios: '16.3', out: 4.1, apps: ['weatherly'] },
+    { id: 'd01', model: 'iPhone 13', owner: 'Anna Belova', team: 'Legal', ios: '16.3', out: 4.1 },
     { id: 'd02', model: 'iPhone 12 Pro', owner: 'Dmitri Orlov', team: 'Research', ios: '15.7', out: 31.4, inf: true, c2: [0, 1], hit: '10:41' },
-    { id: 'd03', model: 'iPhone SE', owner: 'Pavel Kuznetsov', team: 'IT', ios: '16.3', out: 2.3, apps: ['weatherly'] },
+    { id: 'd03', model: 'iPhone SE', owner: 'Pavel Kuznetsov', team: 'IT', ios: '16.3', out: 2.3 },
     { id: 'd04', model: 'iPhone 11', owner: 'Irina Morozova', team: 'Finance', ios: '15.7', out: 44.8, inf: true, c2: [1, 2], hit: '09:58' },
-    { id: 'd05', model: 'iPhone 14', owner: 'Mark Lebedev', team: 'Marketing', ios: '16.3', out: 7.9, apps: ['weatherly', 'newsdaily'] },
-    { id: 'd06', model: 'iPhone XR', owner: 'Olga Fedorova', team: 'HR', ios: '16.2', out: 1.7, apps: ['weatherly'] },
+    { id: 'd05', model: 'iPhone 14', owner: 'Mark Lebedev', team: 'Marketing', ios: '16.3', out: 7.9 },
+    { id: 'd06', model: 'iPhone XR', owner: 'Olga Fedorova', team: 'HR', ios: '16.2', out: 1.7 },
     { id: 'd07', model: 'iPhone 13 mini', owner: 'Sergei Volkov', team: 'Management', ios: '15.4.1', out: 0, inf: true, c2: [2, 0], hit: '22:14', away: true },
-    { id: 'd08', model: 'iPad Pro', owner: 'Meeting room 4', team: 'Facilities', ios: '16.3', out: 0.6, apps: [], shared: true },
-    { id: 'd09', model: 'iPhone 12', owner: 'Yulia Nikitina', team: 'Sales', ios: '16.1.2', out: 6.2, apps: ['weatherly', 'newsdaily'] },
+    { id: 'd08', model: 'iPad Pro', owner: 'Meeting room 4', team: 'Facilities', ios: '16.3', out: 0.6, shared: true },
+    { id: 'd09', model: 'iPhone 12', owner: 'Yulia Nikitina', team: 'Sales', ios: '16.1.2', out: 6.2 },
     { id: 'd10', model: 'iPhone 14 Pro', owner: 'Andrei Smirnov', team: 'Management', ios: '15.7', out: 52.6, inf: true, c2: [0, 2], hit: '08:47', meeting: true },
-    { id: 'd11', model: 'iPhone 11 Pro', owner: 'Elena Popova', team: 'Research', ios: '16.3', out: 5.0, apps: ['weatherly'] },
+    { id: 'd11', model: 'iPhone 11 Pro', owner: 'Elena Popova', team: 'Research', ios: '16.3', out: 5.0 },
   ];
   const INFECTED = DEVICES.filter(d => d.inf);
   const dev = id => DEVICES.find(d => d.id === id);
   const host = d => d.shared ? 'room4-ipad' : d.owner.split(' ')[1].toLowerCase() + '-iphone';
 
   // every domain the phones use, for the corporate DNS. kind: c2 (the attacker's), apple / legit (people need these)
-  // the three obscure-but-legit ones are there so "I don't know this name" isn't enough to block it
   const DOMAINS = [
     { d: C2[0], kind: 'c2' },
-    { d: 'api.weatherly.example', kind: 'legit', app: 'weatherly', what: 'the Weatherly weather app' },
     { d: C2[1], kind: 'c2' },
-    { d: 'cdn.newsdaily.example', kind: 'legit', app: 'newsdaily', what: 'the Newsdaily news app' },
     { d: 'content.icloud.com', kind: 'apple', what: 'iCloud downloads and iMessage attachments' },
     { d: '*.ess.apple.com', kind: 'apple', what: 'Apple\'s push service for iMessage and FaceTime' },
     { d: 'gateway.icloud.com', kind: 'apple', what: 'iCloud sync' },
@@ -71,35 +77,8 @@
     { d: 'www.google.com', kind: 'legit', all: true, what: 'search' },
   ];
 
-  /* ---------- what the Terminal knows (all simplified) ---------- */
-  const WHOIS = {
-    'adstatbazaar.example': ['Registrar: Namebarn Registrar Ltd', 'Creation Date: 2022-08-19', 'Registrant Organization: REDACTED FOR PRIVACY', 'Registrant Country: REDACTED FOR PRIVACY', 'Name Server: ns1.parkdns.example'],
-    'backupburrow.example': ['Registrar: Namebarn Registrar Ltd', 'Creation Date: 2022-11-02', 'Registrant Organization: REDACTED FOR PRIVACY', 'Registrant Country: REDACTED FOR PRIVACY', 'Name Server: ns1.parkdns.example'],
-    'snowpeak-analytics.example': ['Registrar: Quickreg Domains', 'Creation Date: 2022-06-27', 'Registrant Organization: REDACTED FOR PRIVACY', 'Registrant Country: REDACTED FOR PRIVACY', 'Name Server: ns2.parkdns.example'],
-    'weatherly.example': ['Registrar: Brandguard Registrar Inc.', 'Creation Date: 2014-05-02', 'Registrant Organization: Weatherly Apps Inc.', 'Registrant Country: CA', 'Name Server: ns1.weatherly.example'],
-    'newsdaily.example': ['Registrar: Northgate Domains', 'Creation Date: 2009-10-21', 'Registrant Organization: Newsdaily Media Group', 'Registrant Country: GB', 'Name Server: ns1.newsdaily.example'],
-    'corpchat.example': ['Registrar: Brandguard Registrar Inc.', 'Creation Date: 2012-03-14', 'Registrant Organization: CorpChat Software GmbH', 'Registrant Country: DE', 'Name Server: ns1.corpchat.example'],
-    'apple.com': ['Registrant Organization: Apple Inc.', 'Creation Date: 1987-02-19', 'Registrant Country: US'],
-    'icloud.com': ['Registrant Organization: Apple Inc.', 'Registrant Country: US'],
-    'google.com': ['Registrant Organization: Google LLC', 'Creation Date: 1997-09-15', 'Registrant Country: US'],
-    'office365.com': ['Registrant Organization: Microsoft Corporation', 'Registrant Country: US'],
-  };
-  const A = {
-    'adstatbazaar.example': '203.0.113.17', 'backupburrow.example': '198.51.100.44', 'snowpeak-analytics.example': '203.0.113.90',
-    'api.weatherly.example': '192.0.2.80', 'cdn.newsdaily.example': '192.0.2.140', 'push.corpchat.example': '192.0.2.10',
-    'content.icloud.com': '17.248.145.71', 'gateway.icloud.com': '17.248.161.20', 'mesu.apple.com': '17.253.37.208', 'ess.apple.com': '17.57.146.52',
-    'outlook.office365.com': '52.97.183.130', 'www.google.com': '142.250.185.68',
-  };
-  const IPWHOIS = {
-    '203.0.113.17': ['OrgName: Nebula VPS', 'Comment: virtual servers, paid by the hour, no ID needed', 'Country: NL'],
-    '198.51.100.44': ['OrgName: Nebula VPS', 'Comment: virtual servers, paid by the hour, no ID needed', 'Country: US'],
-    '203.0.113.90': ['OrgName: Hostbunker Ltd', 'Comment: budget virtual servers', 'Country: DE'],
-    '192.0.2.80': ['OrgName: Weatherly Apps Inc.', 'Country: CA'],
-    '192.0.2.140': ['OrgName: Newsdaily Media Group', 'Country: GB'],
-    '192.0.2.10': ['OrgName: CorpChat Software GmbH', 'Country: DE'],
-    '52.97.183.130': ['OrgName: Microsoft Corporation', 'Country: US'],
-    '142.250.185.68': ['OrgName: Google LLC', 'Country: US'],
-  };
+  // where the attacker's domains point (made up, from the ranges reserved for documentation)
+  const A = { [C2[0]]: '203.0.113.17', [C2[1]]: '198.51.100.44', [C2[2]]: '203.0.113.90' };
 
   const pad = n => String(n).padStart(2, '0');
   // "10:41" plus some minutes, optionally with seconds
@@ -118,7 +97,6 @@
     DEVICES.forEach(d => { devs[d.id] = { here: !d.away, ios: d.ios, out: d.out, bk: 'none', pct: 0, ran: false, verdict: null, wiped: false, down: false, events: [], reset: false }; });
     return {
       dev: devs, dns: {}, hits: {}, sort: 'name', siemSel: null, bkSel: null, bkFilter: '', bkQueue: [], bkCur: null,
-      term: ['SOC workstation. Type "help" for commands.'],
       entry: '', damage: {}, wrong: 0, reinfections: 0, sent: false, ticks: 0,
       told: {}, mailSel: 'm1', mailRead: {}, extraMail: false,
       mailBody: null, siemBody: null, mdmBody: null, bkBody: null, dnsBody: null, accBody: null, repBody: null,
@@ -185,7 +163,7 @@
   /* ---------- Mail ---------- */
   const MAILS = [
     { id: 'm1', from: 'SOC duty engineer', subj: 'SIEM alert: iPhones on the mobile Wi-Fi', time: '10:58', body: `<p>Hi,</p><p>The SIEM flagged a few phones on the mobile Wi-Fi this morning. They keep sending data to domains I don't recognise. Megabytes at a time, every few minutes.</p><p>I asked the owners. Nobody installed anything new, nobody clicked anything strange, and the phones work fine.</p><p>Everything is in the <b>SIEM</b>. Can you take it from here?</p>` },
-    { id: 'm2', from: 'Head of research', subj: 'Re: SIEM alert', time: '11:02', body: `<p>Treat this as serious until we know better. Some of those phones belong to management.</p><p>We can't look inside a modern iPhone: no antivirus, no root access. What we <i>can</i> do is have the <b>MDM</b> make a backup and read the timeline it leaves behind: which programs used the network, and which files changed when.</p><p>Three rules:</p><p>1. No phone gets erased before we have its backup. That backup is our only evidence.</p><p>2. Look a domain up in the <b>Terminal</b> before you block it. "I don't recognise it" is not evidence. Half the apps on our phones talk to domains nobody here has heard of.</p><p>3. When we know what this is, Apple has to hear how it got in, so they can close the hole for every iPhone. Use the <b>Incident report</b>.</p>` },
+    { id: 'm2', from: 'Head of research', subj: 'Re: SIEM alert', time: '11:02', body: `<p>Treat this as serious until we know better. Some of those phones belong to management.</p><p>We can't look inside a modern iPhone: no antivirus, no root access. What we <i>can</i> do is have the <b>MDM</b> make a backup and read the timeline it leaves behind: which programs used the network, and which files changed when.</p><p>Three rules:</p><p>1. No phone gets erased before we have its backup. That backup is our only evidence.</p><p>2. Only cut off domains you can tie to the strange traffic. iMessage, iCloud, mail and the company chat all run over domains the phones use every day.</p><p>3. When we know what this is, Apple has to hear how it got in, so they can close the hole for every iPhone. Use the <b>Incident report</b>.</p>` },
     { id: 'm3', from: 'IT: corporate DNS', subj: 'Reminder: block or sinkhole', time: '09:15', body: `<p>A reminder for everyone with access to the <b>Corporate DNS</b>. Anything you change applies to every office network at once, the mobile Wi-Fi included.</p><p><b>Block:</b> the domain stops resolving. Quick, but the device just gets an error and nothing is logged.</p><p><b>Sinkhole:</b> the domain resolves to our own server (${SINKHOLE}) instead. The device's connection still fails, but every attempt is logged with the device name.</p><p>And please don't touch Apple's domains. iMessage, iCloud and iOS updates all run through them, for everyone in the building.</p>` },
     { id: 'm4', from: 'Office of Sergei Volkov', subj: 'Sergei back today', time: '08:31', body: `<p>Good morning,</p><p>Just so you know, Sergei is back from his business trip today and should be in the office at about 11:20.</p><p>He asked whether IT could have a look at his phone at some point. He says the battery has been draining fast since about halfway through the trip.</p><p>Kind regards,<br>Katya</p>` },
   ];
@@ -195,17 +173,15 @@
   function renderMail() {
     const b = G.mailBody; if (!b) return;
     const list = mails(), sel = list.find(m => m.id === G.mailSel) || list[0]; G.mailRead[sel.id] = true;
-    b.innerHTML = `<div class="mail"><nav class="mail-list" aria-label="Inbox">${list.map(m => `<button class="mail-item ${m.id === sel.id ? 'sel' : ''} ${G.mailRead[m.id] ? '' : 'unread'}" data-m="${m.id}">${esc(m.from)}<small>${esc(m.subj)}</small><small>${m.time}</small></button>`).join('')}</nav><article class="mail-view"><h4>${esc(sel.subj)}</h4><div class="mail-meta">From: ${esc(sel.from)} - Today ${sel.time}</div>${sel.body}</article></div>`;
+    b.innerHTML = `<div class="mail"><nav class="mail-list" aria-label="Inbox">${list.map(m => `<button class="mail-item ${m.id === sel.id ? 'sel' : ''} ${G.mailRead[m.id] ? '' : 'unread'}" data-m="${m.id}">${esc(m.from)}<small>${esc(m.subj)}</small><small>${m.time}</small></button>`).join('')}</nav><article class="mail-view"><h4>${esc(sel.subj)}</h4><div class="mail-meta">From: ${esc(sel.from)}, today ${sel.time}</div>${sel.body}</article></div>`;
     $$('[data-m]', b).forEach(x => x.onclick = () => { G.mailSel = x.dataset.m; renderMail(); });
   }
 
   /* ---------- SIEM: traffic on the mobile Wi-Fi ---------- */
   const tag = (cls, text) => `<span class="tag ${cls}">${text}</span>`;
   const dnsTag = x => G.dns[x] === 'sink' ? tag('blk', 'sinkholed') : G.dns[x] === 'block' ? tag('blk', 'blocked') : '';
-  const APPROWS = {
-    weatherly: ['09:12', 'api.weatherly.example', 'HTTPS', '0.6 MB', '0.1 MB'],
-    newsdaily: ['09:44', 'cdn.newsdaily.example', 'HTTPS', '3.9 MB', '0.2 MB'],
-  };
+  // the attacker's domains are marked as new in the SIEM until they are cut off
+  const c2Tag = x => G.dns[x] ? dnsTag(x) : tag('new', 'new domain');
   function connRows(d) {
     const s = S(d.id), rows = [];
     if (d.away) {
@@ -219,14 +195,13 @@
     rows.push(['07:52', 'gateway.icloud.com', 'HTTPS', '1.2 MB', '0.3 MB', '']);
     rows.push(['08:20', 'outlook.office365.com', 'HTTPS', '3.4 MB', '0.2 MB', '']);
     rows.push(['08:21', 'push.corpchat.example', 'HTTPS', '0.4 MB', '0.1 MB', '']);
-    (d.apps || []).forEach(k => rows.push(APPROWS[k].concat([dnsTag(APPROWS[k][1])])));
     if (d.inf) {
       const [a, b] = d.c2.map(i => C2[i]);
       rows.push([tm(d.hit), '*.ess.apple.com', 'Apple push (iMessage)', '4 KB', '1 KB', '']);
       rows.push([tm(d.hit), 'content.icloud.com', 'File download (iMessage attachment)', '242 KB', '2 KB', '']);
-      rows.push([tm(d.hit, 1), a, 'HTTPS', '61 KB', '1.8 MB', dnsTag(a)]);
-      rows.push([tm(d.hit, 2), b, 'HTTPS', '18 KB', '0.9 MB', dnsTag(b)]);
-      if (d.meeting) rows.push(['09:02 – 09:58', a, 'HTTPS, steady upload', '…', '28.4 MB', dnsTag(a)]);
+      rows.push([tm(d.hit, 1), a, 'HTTPS', '61 KB', '1.8 MB', c2Tag(a)]);
+      rows.push([tm(d.hit, 2), b, 'HTTPS', '18 KB', '0.9 MB', c2Tag(b)]);
+      if (d.meeting) rows.push(['09:02 – 09:58', a, 'HTTPS, steady upload', '…', '28.4 MB', c2Tag(a)]);
       rows.push([tm(d.hit, 24), 'mesu.apple.com', 'iOS update download', '3.1 MB', '0 KB', tag('bad', 'aborted')]);
       rows.push([`${tm(d.hit, 3)} – now`, `${a}<br>${b}`, 'HTTPS, every few minutes', '…', `<span data-out="${d.id}">${mb(s.out)}</span>`, liveTag(d)]);
     } else {
@@ -247,7 +222,7 @@
     if (G.sort === 'out') list.sort((x, y) => S(y.id).out - S(x.id).out);
     const sel = G.siemSel && dev(G.siemSel);
     const detail = sel
-      ? `<h4>${esc(sel.owner)} - ${esc(sel.model)}</h4><div class="siem-meta">${esc(sel.team)} - <span class="mono">${host(sel)}</span> - iOS ${S(sel.id).ios} - connections today, oldest first</div>
+      ? `<h4>${esc(sel.owner)}, ${esc(sel.model)}</h4><div class="siem-meta">${esc(sel.team)}, <span class="mono">${host(sel)}</span>, iOS ${S(sel.id).ios}. Connections today, oldest first</div>
          <table class="tbl"><thead><tr><th>Time</th><th>Domain</th><th>What</th><th>In</th><th>Out</th><th></th></tr></thead><tbody>${connRows(sel).map(r => `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</tbody></table>`
       : '<p class="c-dim">Select a phone to see its connections.</p>';
     b.innerHTML = `<div class="siem">
@@ -265,7 +240,7 @@
   function phoneState(d) {
     const s = S(d.id);
     if (!s.here) return '<span class="c-dim">not on Wi-Fi<br>last seen 9 days ago</span>';
-    if (s.wiped) return `<span class="c-ok">erased - iOS ${LATEST}</span>`;
+    if (s.wiped) return `<span class="c-ok">erased, iOS ${LATEST}</span>`;
     if (s.restarting) return '<span class="c-warn">restarting…</span>';
     return 'online';
   }
@@ -273,7 +248,7 @@
     const s = S(d.id);
     if (s.bk === 'busy') return `<span class="c-warn" data-pct="${d.id}">backing up ${s.pct}%</span>`;
     if (s.bk === 'queued') return '<span class="c-dim">queued</span>';
-    if (s.bk === 'ready') return s.verdict ? `<span class="${s.verdict === 'infected' ? 'c-bad' : 'c-ok'}">ready - ${s.verdict}</span>` : '<span class="c-ok">ready</span>';
+    if (s.bk === 'ready') return s.verdict ? `<span class="${s.verdict === 'infected' ? 'c-bad' : 'c-ok'}">ready, ${s.verdict}</span>` : '<span class="c-ok">ready</span>';
     return '<span class="c-dim">none</span>';
   }
   function renderMdm() {
@@ -383,7 +358,6 @@
       rows.push(use('09:40:51', 'com.apple.Maps', 812004, 40118));
       rows.push(use('10:05:33', 'IMTransferAgent/com.apple.datausage.messages', 1204988, 0));
       rows.push(file('10:05:34', 'Library/SMS/Attachments/52/02/IMG_2210.HEIC'));
-      if ((d.apps || []).includes('newsdaily')) rows.push(use('09:44:20', 'Newsdaily/com.newsdaily.app', 3902114, 201880));
     }
     return sortT(rows);
   }
@@ -397,12 +371,12 @@
     if (!ready.length) view = '<p class="c-dim">No backups yet. Start one in the MDM.</p>';
     else if (!sel) view = '<p class="c-dim">Select a backup.</p>';
     else if (s.bk !== 'ready') view = `<p class="c-dim">${esc(sel.owner)}'s backup is not finished yet.</p>`;
-    else if (!s.ran) view = `<h4>${esc(sel.owner)} - ${esc(sel.model)}</h4><p class="c-dim">Backup ready. The check reads the logs in the backup and lists, in time order, which programs used network data and which files changed.</p><div><button class="btn" data-run>Run timeline check</button></div>`;
+    else if (!s.ran) view = `<h4>${esc(sel.owner)}, ${esc(sel.model)}</h4><p class="c-dim">Backup ready. The check reads the logs in the backup and lists, in time order, which programs used network data and which files changed.</p><div><button class="btn" data-run>Run timeline check</button></div>`;
     else {
       const f = G.bkFilter.toLowerCase();
       const rows = timeline(sel).filter(r => r.sep || !f || r.join(' ').toLowerCase().includes(f));
       const n = rows.filter(r => !r.sep).length;
-      view = `<h4>${esc(sel.owner)} - ${esc(sel.model)} - iOS ${sel.ios}</h4>
+      view = `<h4>${esc(sel.owner)}, ${esc(sel.model)}, iOS ${sel.ios}</h4>
         <div class="bk-tools"><label for="bkFilter">Filter</label><input id="bkFilter" data-filter value="${esc(G.bkFilter)}" autocomplete="off" spellcheck="false" placeholder="e.g. Datausage"><span class="c-dim">${n} lines</span></div>
         <div class="tl" role="table" aria-label="Timeline">${rows.map(r => r.sep ? `<div class="tl-sep">${esc(r.sep)}</div>` : `<div class="tl-row" role="row"><span>${r[0]}</span><span class="${r[1] === 'Datausage' ? 'use' : 'fil'}">${r[1]}</span><span>${esc(r[2])}</span><span class="c-dim">${r[3]}</span></div>`).join('')}${n ? '' : '<p class="c-dim" style="padding:0 10px">No lines match.</p>'}</div>
         <div class="bk-verdict">${s.verdict ? `Verdict: <b class="${s.verdict === 'infected' ? 'c-bad' : 'c-ok'}">${s.verdict}</b>` : `Verdict for this phone: <button class="btn danger" data-v="infected">Infected</button><button class="btn ok" data-v="clean">Clean</button>`}</div>`;
@@ -437,64 +411,17 @@
     }
   }
 
-  /* ---------- Terminal: whois and dig ---------- */
-  const parent = x => x.replace(/^\*\./, '').split('.').slice(-2).join('.');
-  function termCmd(line) {
-    const parts = line.trim().split(/\s+/), cmd = (parts[0] || '').toLowerCase(), arg = (parts[1] || '').toLowerCase().replace(/^\*\./, '');
-    switch (cmd) {
-      case '': return [];
-      case 'help': return ['Commands:', '  whois <domain>   who registered a domain, and when', '  whois <ip>       who owns an IP address', '  dig <domain>     what IP address a domain points to', '  clear            clear the screen'];
-      case 'clear': G.term = []; return [];
-      case 'whois': {
-        if (!arg) return ['usage: whois <domain or ip>'];
-        if (/^\d+\.\d+\.\d+\.\d+$/.test(arg)) {
-          if (arg === SINKHOLE) return ['OrgName: (our own network)', 'Comment: corporate DNS sinkhole'];
-          if (arg.startsWith('17.')) return ['NetRange: 17.0.0.0 - 17.255.255.255', 'OrgName: Apple Inc.', 'Country: US'];
-          return IPWHOIS[arg] ? [`NetRange: ${arg.split('.').slice(0, 3).join('.')}.0/24`].concat(IPWHOIS[arg]) : [`No match for "${arg}".`];
-        }
-        const p = parent(arg), w = WHOIS[p];
-        return w ? [`Domain Name: ${p.toUpperCase()}`].concat(w) : [`No match for "${arg}".`];
-      }
-      case 'dig': case 'nslookup': case 'host': {
-        if (!arg) return [`usage: ${cmd} <domain>`];
-        const key = Object.keys(A).find(k => k === arg) || (arg.endsWith('ess.apple.com') ? 'ess.apple.com' : null);
-        if (!key) return [';; status: NXDOMAIN', `;; ${arg}: no such domain`];
-        const st = G.dns[key];
-        if (st === 'block') return [';; status: NXDOMAIN', `;; ${arg} is blocked on the corporate DNS`];
-        const ip = st === 'sink' ? SINKHOLE : A[key];
-        return [';; status: NOERROR', ';; ANSWER SECTION:', `${arg}.   300   IN   A   ${ip}`].concat(st === 'sink' ? [';; (sinkholed on the corporate DNS)'] : []);
-      }
-      default: return [`${cmd}: command not found. Type "help".`];
-    }
-  }
-  function renderTerm(b) {
-    b.innerHTML = `<div class="term"><div class="term-out"></div><form class="term-line"><label class="prompt" for="termIn">analyst@soc-ws:~$</label><input id="termIn" autocomplete="off" spellcheck="false" autocapitalize="off"></form></div>`;
-    const out = b.querySelector('.term-out'), f = b.querySelector('form'), inp = f.querySelector('input');
-    const paint = () => { out.textContent = G.term.join('\n'); out.scrollTop = out.scrollHeight; };
-    paint();
-    f.onsubmit = e => {
-      e.preventDefault();
-      const c = inp.value.trim(); inp.value = '';
-      G.term.push('analyst@soc-ws:~$ ' + c);
-      const res = termCmd(c);
-      if (c.split(/\s+/)[0].toLowerCase() !== 'clear') G.term.push(...res);
-      paint();
-    };
-    b.addEventListener('click', () => { if (!String(getSelection())) inp.focus(); });
-    setTimeout(() => inp.focus(), 0);
-  }
-
   /* ---------- Corporate DNS: block or sinkhole ---------- */
   const phonesUsing = x => {
     const k = DOMAINS.find(y => y.d === x);
-    return present().filter(d => k.kind === 'apple' || k.all ? true : k.kind === 'c2' ? d.inf && d.c2.some(i => C2[i] === x) : (d.apps || []).includes(k.app)).length;
+    return present().filter(d => k.kind === 'c2' ? d.inf && d.c2.some(i => C2[i] === x) : true).length;
   };
   function renderDns() {
     const b = G.dnsBody; if (!b) return;
     b.innerHTML = `<div class="dns"><h4 class="dns-h">Sinkhole log <span class="c-dim mono">${SINKHOLE}</span></h4><div class="sinklog" data-sinklog></div>
       <p class="c-dim">Domains the phones on the mobile Wi-Fi used today. Changes apply to every office network.</p>
-      <table class="tbl"><thead><tr><th>Domain</th><th>Phones</th><th>Status</th><th></th></tr></thead><tbody>
-      ${DOMAINS.map((x, i) => { const st = G.dns[x.d]; return `<tr class="${st ? 'blocked' : ''}"><td class="mono">${x.d}</td><td class="num">${phonesUsing(x.d)}</td><td>${st === 'sink' ? `sinkholed → <span class="mono">${SINKHOLE}</span>` : st === 'block' ? 'blocked' : '<span class="c-dim">normal</span>'}</td><td class="acts">${st ? `<button class="mini" data-un="${i}">Undo</button>` : `<button class="mini warn" data-bl="${i}">Block</button><button class="mini warn" data-sk="${i}">Sinkhole</button>`}</td></tr>`; }).join('')}
+      <table class="tbl"><thead><tr><th>Domain</th><th>Phones</th><th>First seen</th><th>Status</th><th></th></tr></thead><tbody>
+      ${DOMAINS.map((x, i) => { const st = G.dns[x.d]; return `<tr class="${st ? 'blocked' : ''}"><td class="mono">${x.d}</td><td class="num">${phonesUsing(x.d)}</td><td>${x.kind === 'c2' ? tag('new', 'today') : 'years ago'}</td><td>${st === 'sink' ? `sinkholed → <span class="mono">${SINKHOLE}</span>` : st === 'block' ? 'blocked' : '<span class="c-dim">normal</span>'}</td><td class="acts">${st ? `<button class="mini" data-un="${i}">Undo</button>` : `<button class="mini warn" data-bl="${i}">Block</button><button class="mini warn" data-sk="${i}">Sinkhole</button>`}</td></tr>`; }).join('')}
       </tbody></table></div>`;
     $$('[data-bl]', b).forEach(x => x.onclick = () => setDns(DOMAINS[+x.dataset.bl], 'block'));
     $$('[data-sk]', b).forEach(x => x.onclick = () => setDns(DOMAINS[+x.dataset.sk], 'sink'));
@@ -524,7 +451,7 @@
     G.wrong++;
     const why = x.kind === 'apple'
       ? `<p>Within minutes the helpdesk lights up: ${esc(x.what)} stop working on every phone in the building.</p><p>It wouldn't hold the attackers back for long either. They use Apple's services to deliver the attack, but the domains the phone talks to <i>afterwards</i> are theirs. Those are the ones to cut off.</p>`
-      : `<p>${esc(x.d)} belongs to ${esc(x.what)}, and ${phonesUsing(x.d)} phones depend on it. The helpdesk phone starts ringing.</p><p>An unfamiliar name isn't evidence. <span class="mono">whois</span> and <span class="mono">dig</span> in the Terminal show who is behind a domain.</p>`;
+      : `<p>${esc(x.d)} belongs to ${esc(x.what)}, and ${phonesUsing(x.d)} phones depend on it. The helpdesk phone starts ringing.</p><p>Nothing in the SIEM ties it to the strange traffic, and the phones have used it for years.</p>`;
     dialog(`${how === 'sink' ? 'Sinkholed' : 'Blocked'} ${x.d}`, why + '<p class="note">Simulation: the change was undone. One minute lost.</p>', [{ label: 'Undo (+1:00)', cls: 'danger', fn: () => penalty(60) }]);
   }
 
@@ -568,7 +495,7 @@
     const cut = C2.filter(handled);
     const clean = INFECTED.filter(d => S(d.id).wiped).map(last);
     b.innerHTML = `<div class="rep"><h4>Incident report: spyware on company iPhones</h4>
-      <p class="c-dim">To: Apple Product Security - Cc: Head of research</p>
+      <p class="c-dim">To: Apple Product Security<br>Cc: Head of research</p>
       <dl class="rep-facts"><div><dt>Infected phones (confirmed from backups)</dt><dd>${esc(names(conf))}</dd></div><div><dt>Attacker domains blocked or sinkholed</dt><dd class="mono">${esc(names(cut))}</dd></div><div><dt>Phones erased and updated</dt><dd>${esc(names(clean))}</dd></div></dl>
       <fieldset ${G.sent ? 'disabled' : ''}><legend>What must we assume the attackers have?</legend>${DAMAGE.map(([k, t]) => `<label class="opt-row"><input type="checkbox" name="damage" value="${k}" ${G.damage[k] ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</fieldset>
       <fieldset ${G.sent ? 'disabled' : ''}><legend>How did the spyware get onto the phones?</legend>${ENTRIES.map(([k, t]) => `<label class="opt-row"><input type="radio" name="entry" value="${k}" ${G.entry === k ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</fieldset>
@@ -616,21 +543,20 @@
     mode: window.KS.desktop.mode({
       label: 'SOC-WS',
       clock: { start: [11, 6], speed: 6, date: 'early 2023' },
-      icons: [['mail', 'Mail'], ['siem', 'SIEM'], ['mdm', 'MDM'], ['backup', 'Backup inspector'], ['terminal', 'Terminal'], ['firewall', 'Corporate DNS'], ['accounts', 'Accounts'], ['report', 'Incident report']],
+      icons: [['mail', 'Mail'], ['siem', 'SIEM'], ['mdm', 'MDM'], ['backup', 'Backup inspector'], ['firewall', 'Corporate DNS'], ['accounts', 'Accounts'], ['report', 'Incident report']],
       apps: {
         mail: { title: 'Mail', w: 780, h: 500, mount(b) { G.mailBody = b; renderMail(); }, unmount() { G.mailBody = null; } },
         siem: { title: 'SIEM: mobile Wi-Fi', w: 1060, h: 580, dark: true, mount(b) { G.siemBody = b; renderSiem(); }, unmount() { G.siemBody = null; } },
         mdm: { title: 'MDM: company phones', w: 940, h: 640, dark: true, mount(b) { G.mdmBody = b; renderMdm(); }, unmount() { G.mdmBody = null; } },
         backup: { title: 'Backup inspector', w: 1000, h: 560, dark: true, mount(b) { G.bkBody = b; renderBk(); }, unmount() { G.bkBody = null; } },
-        terminal: { title: 'Terminal', w: 680, h: 380, dark: true, mount(b) { renderTerm(b); } },
         firewall: { title: 'Corporate DNS', w: 760, h: 620, dark: true, mount(b) { G.dnsBody = b; renderDns(); }, unmount() { G.dnsBody = null; } },
         accounts: { title: 'Accounts', w: 720, h: 520, dark: true, mount(b) { G.accBody = b; renderAcc(); }, unmount() { G.accBody = null; } },
         report: { title: 'Incident report', w: 640, h: 620, dark: true, mount(b) { G.repBody = b; renderRep(); }, unmount() { G.repBody = null; } },
       },
     }),
     hints: [
-      'Sort the SIEM by data out and open the busiest phones: what happened just <i>before</i> the traffic to unfamiliar domains started? Back a phone up in the MDM before you touch it. Check any domain you want to cut off with <span class="mono">whois</span> and <span class="mono">dig</span> in the Terminal.',
-      'In the Backup inspector, filter on <span class="mono">Datausage</span>: one old system program has no reason to go online (a program with almost the same name is normal). The attacker\'s domains are months old, their owner is hidden, and they run on cheap rented servers. Sinkhole them rather than block them: the log shows every phone that calls them, even ones you haven\'t found. And read your mail: what did the spyware take?',
+      'Sort the SIEM by data out and open the busiest phones: what happened just <i>before</i> the traffic to unfamiliar domains started? Back a phone up in the MDM before you touch it. In the Corporate DNS, the attacker\'s domains are the ones first seen today.',
+      'In the Backup inspector, filter on <span class="mono">Datausage</span>: one old system program has no reason to go online (a program with almost the same name is normal). Sinkhole the attacker\'s domains rather than block them: the log shows every phone that calls them, even ones you haven\'t found. And read your mail: what did the spyware take?',
       'Infected: Orlov, Morozova and Smirnov, plus Volkov, whose phone joins the Wi-Fi at about 11:21. Back up each one and mark it infected on <span class="mono">BackupAgent</span> (not <span class="mono">BackupAgent2</span>). Sinkhole <span class="mono">adstatbazaar</span>, <span class="mono">backupburrow</span> and <span class="mono">snowpeak-analytics</span>. Erase &amp; update the four phones and reset the four owners in Accounts. Report: audio, passwords, location and app data, but not the file servers; the way in was an iMessage attachment without a tap.',
     ],
     newState,
@@ -638,7 +564,7 @@
     onStop,
     onTick,
     win: {
-      label: g => `Report sent - ${g.winClock}`,
+      label: g => `Report sent at ${g.winClock}`,
       html: '<h2>The spyware is out, and its loot is worthless</h2><p>Four colleagues\' phones were listening and reporting to the attackers, one of them infected abroad. The phones are clean, the attackers\' servers are cut off, and the passwords they stole no longer work. With your report Apple can fix the flaws, which protects every iPhone, not just the ones in this building.</p>',
     },
     debrief: {

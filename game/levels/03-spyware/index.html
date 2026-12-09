@@ -8,14 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../shared/style.css">
-<link rel="stylesheet" href="level.css">
 </head>
-<body class="y2023">
+<body>
 <!-- ================= BRIEFING ================= -->
 <div id="briefing" class="page hidden">
   <div class="brief">
     <div class="main">
-      <div class="eyebrow">Case file 03 - Spyware</div>
+      <div class="eyebrow">Case file 03: Spyware</div>
       <h2>Operation Triangulation, early 2023</h2>
       <p>Kaspersky's headquarters in Moscow has a separate Wi-Fi network for staff phones, and the security team watches its traffic with their own monitoring system (a SIEM). This morning it flags something odd: several iPhones are sending megabytes of data to domains nobody in the building has heard of.</p>
       <p>The phone owners haven't installed anything strange or tapped any links. The phones look and work normally. There's no antivirus to run either: an iPhone doesn't let any app look inside the system.</p>
@@ -55,7 +54,7 @@
     <ol>
       <li>can't scan an iPhone. BACKUP it, read the timeline</li>
       <li>no backup = no evidence!!</li>
-      <li>unknown domain? whois + dig FIRST</li>
+      <li>cut off only what's NEW + suspicious</li>
       <li>sinkhole &gt; block (you see who calls)</li>
       <li>what did it take??</li>
     </ol>
@@ -70,7 +69,7 @@
 <div id="debrief" class="page hidden">
   <div class="debrief">
     <header style="display:grid;gap:10px">
-      <div class="eyebrow" style="color:var(--ok)">Case file 03 - Solved</div>
+      <div class="eyebrow" style="color:var(--ok)">Case file 03: Solved</div>
       <h2 id="dbTitle">You closed the incident</h2>
       <div class="stats" id="dbStats"></div>
     </header>
@@ -115,7 +114,7 @@
       <p><b>The backups.</b> Kaspersky made the backups with iTunes or a command-line tool and checked them with the Mobile Verification Toolkit. Your one-click backup and short timeline are simplified versions of that.</p>
       <p><b>The response.</b> Kaspersky's public write-ups don't describe how they contained the attack inside the company. Sinkholing or blocking the control domains, resetting the victims' passwords and assessing the damage are standard incident-response steps, so the level includes them. Kaspersky did not publish the details of what was stolen from its staff.</p>
       <p><b>What the spyware took.</b> The real list of modules (microphone, keychain, location, app databases) came from Kaspersky's later analysis of the implant itself, not from comparing traffic with calendars. The 28 MB meeting upload and Sergei Volkov's trip are invented to make the danger visible.</p>
-      <p><b>The domains, servers and people.</b> The domains, registration details, IP addresses, phones and owners in this level are made up. Kaspersky published the real control domains in its first report.</p>
+      <p><b>The domains, servers and people.</b> The domains, IP addresses, phones and owners in this level are made up. Kaspersky published the real control domains in its first report.</p>
     </section>
 
     <section>
