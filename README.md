@@ -4,7 +4,12 @@
 
 **Kill Switch** is an interactive 90-minute workshop on malware and its main types, built for the *Enterprise Software Development* (ESD) course. It runs as a browser game. Each level starts with a short mini-lecture and then puts players against a famous real-world malware case.
 
-(START PLAYING INSTRUCTIONS)
+
+# Running it 
+
+https://rawcdn.githack.com/FontysVenlo/esd-2026-workshop-g13/2107ff32c4f3ea6cd1749efcd2b08d680705b7aa/game/index.html
+
+Click "Open Page" and it will take you to the level selection screen.
 
 ---
 
@@ -32,15 +37,6 @@ Level designs are in [docs/design/ideas.md](docs/design/ideas.md). The research 
 ## Safety disclaimer
 
 Nothing in this project is real malware. All "samples", networks and infections are simulated in JavaScript inside the page. Nothing is downloaded or executed, and nothing leaves the browser. The game teaches how attacks work and how they were stopped, not how to build them.
-
-## Running it locally
-
-The game is plain HTML, CSS and JavaScript. Nothing needs to be installed or built.
-
-- **With a local server** (recommended): run `python -m http.server 8000` inside the `game` folder and open http://localhost:8000.
-- **Without a server:** open `game/index.html` in Chrome or Edge. Other browsers may not keep the unlocked levels between pages when the game is opened as a file.
-
-Each level is locked until its keyword is typed on the hub. To skip the keyword while developing, open the level page directly with `?dev` at the end, for example `game/levels/01-ransomware/index.html?dev`.
 
 ## Repository structure
 
