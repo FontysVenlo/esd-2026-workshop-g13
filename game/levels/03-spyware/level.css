@@ -39,3 +39,4 @@
 .y2023 .win .titlebar button, .y2023 .dialog .titlebar button { width: 46px; height: 32px; border-radius: 0; color: #fff; font-size: 18px; }
 .y2023 .win .titlebar button:hover, .y2023 .dialog .titlebar button:hover { background: #c42b1c; color: #fff; }
 .y2023 .dialog { border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); }
+
